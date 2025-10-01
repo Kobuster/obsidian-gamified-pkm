@@ -1,5 +1,13 @@
 # obsidian-gamified-pkm
 
+I'm a giant amateur.
+Don't use this.
+
+changes:
+- changed tag and folder exclude to include
+- removed badges and boosters
+- changed progressive summarization
+- lot of other stuff
 ## **🌟 Elevate Your Knowledge Management with the Obsidian Gamification Plugin! 🚀**
 
 Hello, fellow learners and knowledge seekers! 📚 If you're as passionate about personal growth as I am, and you believe that motivation is the key to unlocking new horizons, then you're in for something special.
@@ -87,3 +95,4 @@ Upcoming developments are in store for the Gamification Plugin! Here's a glimpse
 - Implement a check if the update of the plugin is available
 - new challenges
 - Quests to follow and fulfill
+
