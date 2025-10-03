@@ -1,18 +1,38 @@
-import { ItemView, WorkspaceLeaf } from "obsidian";
+import { ItemView, WorkspaceLeaf, App } from 'obsidian';
 import Chart from 'chart.js/auto';
-import { DataviewApi, getAPI} from "obsidian-dataview";
+import { DataviewApi, getAPI } from 'obsidian-dataview';
 import { GamificationMediator } from './GamificationMediator';
 
 export const VIEW_TYPE_GAMIFICATION_PROFILE = "gamified-pkm-profile";
 
+interface DOMElementInfo {
+    text?: string;
+    attr?: { [key: string]: string | number | boolean };
+    cls?: string | string[];
+}
+
+declare module 'obsidian' {
+    interface HTMLElement {
+        empty(): void;
+        createDiv(info?: Partial<DOMElementInfo>): HTMLElement;
+        createSpan(info?: Partial<DOMElementInfo>): HTMLElement;
+        createEl<K extends keyof HTMLElementTagNameMap>(tag: K, info?: Partial<DOMElementInfo>): HTMLElementTagNameMap[K];
+    }
+}
+
+
 export class GamifiedPkmProfileView extends ItemView {
-	chart: Chart;
-	chartWeekly: Chart;
-	dataview: DataviewApi | null;
-	private readonly mediator: GamificationMediator;
+    private chart: Chart | undefined;
+    private chartWeekly: Chart | undefined;
+    private dataview: DataviewApi | null;
+    private readonly mediator: GamificationMediator;
+    public readonly app: App;
+    public containerEl: HTMLElement;
+
     constructor(leaf: WorkspaceLeaf, mediator: GamificationMediator) {
-      super(leaf);
-		this.mediator = mediator;
+        super(leaf);
+        this.mediator = mediator;
+        this.dataview = getAPI(this.app);
     }
   
     getViewType() {
@@ -76,27 +96,47 @@ export class GamifiedPkmProfileView extends ItemView {
 				</thead>
 				<tbody>
 					<tr>
-						<td>Majurity 5</td>
+						<td>Maturity 10</td>
+						<td id="maturity-10-count"></td>
+					</tr>
+					<tr>
+						<td>Maturity 9</td>
+						<td id="maturity-9-count"></td>
+					</tr>
+					<tr>
+						<td>Maturity 8</td>
+						<td id="maturity-8-count"></td>
+					</tr>
+					<tr>
+						<td>Maturity 7</td>
+						<td id="maturity-7-count"></td>
+					</tr>
+					<tr>
+						<td>Maturity 6</td>
+						<td id="maturity-6-count"></td>
+					</tr>
+					<tr>
+						<td>Maturity 5</td>
 						<td id="maturity-5-count"></td>
 					</tr>
 					<tr>
-						<td>Majurity 4</td>
+						<td>Maturity 4</td>
 						<td id="maturity-4-count"></td>
 					</tr>
 					<tr>
-						<td>Majurity 3</td>
+						<td>Maturity 3</td>
 						<td id="maturity-3-count"></td>
 					</tr>
 					<tr>
-						<td>Majurity 2</td>
+						<td>Maturity 2</td>
 						<td id="maturity-2-count"></td>
 					</tr>
 					<tr>
-						<td>Majurity 1</td>
+						<td>Maturity 1</td>
 						<td id="maturity-1-count"></td>
 					</tr>
 					<tr>
-						<td>Majurity 0</td>
+						<td>Maturity 0</td>
 						<td id="maturity-0-count"></td>
 					</tr>
 				</tbody>
@@ -122,11 +162,11 @@ export class GamifiedPkmProfileView extends ItemView {
 		}
 
 		// Array of maturity levels to check
-		const maturityLevels = [5, 4, 3, 2, 1, 0];
+		const maturityLevels = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 
 		maturityLevels.forEach(level => {
 			const count = this.dataview.pages()
-				.where((p: { file: { frontmatter: { [x: string]: string | number; }; }; }) => [level, `${level}`, `${level}➡️`, `${level}⬇️`, `${level}⬆️`].includes(p.file.frontmatter['note-maturity']))
+				.where((p: { file: { frontmatter: { [x: string]: string | number; }; }; }) => [level, `${level}`, `${level}➡️`, `${level}⬇️`, `${level}⬆️`].includes(p.file.frontmatter['note maturity']))
 				.length;
 
 			const maturityCountElement = this.containerEl.querySelector(`#maturity-${level}-count`);

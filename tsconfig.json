@@ -11,8 +11,8 @@
     "importHelpers": true,
     "isolatedModules": true,
     "jsx": "react",
-	"strictNullChecks": true,
-    "types": ["jest", "obsidian"],
+    "strictNullChecks": true,
+    "types": ["jest", "node"],
 	"allowSyntheticDefaultImports": true,
     "target": "ES2021",
 	"lib": [

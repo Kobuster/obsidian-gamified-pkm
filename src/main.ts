@@ -12,37 +12,35 @@ style.textContent = `
 `;
 
 document.head.append(style);
+
+
+
+
 import {MarkdownView, Notice, Plugin, TFile, requireApiVersion} from 'obsidian';
 import {GamificationPluginSettings, ISettings} from './settings';
+import { streakboosterIncreaseDaily, streakboosterIncreaseWeekly, streakboosterDecrease } from './constants';
 import format from 'date-fns/format';
 import {
-	chanceToEarnIngredient,
 	debugLogs,
 	PLUGIN_VERSION,
-	pointsMajurity,
-	pointsNoteMajurity,
+	FRONTMATTER_KEYS,
+	pointsMaturity,
+	pointsNoteMaturity,
 	pointsForDailyChallenge,
 	pointsForWeeklyChallenge,
-	streakboosterDecrease,
-	streakboosterIncreaseDaily,
-	streakboosterIncreaseWeekly,
 	mil2sec, milliseconds, seconds, minutesTimer
 } from './constants'
-import {Badge, getBadge, getBadgeForInitLevel, getBadgeForLevel} from './badges'
 import {getLevelForPoints, statusPointsForLevel} from './levels'
 // import type {Moment} from 'moment';
-import { getRandomMessageWeeklyChallenge, getRandomMessageTwoNoteChallenge , getRandomMessagePoints, getRandomMessageBoosterFactor } from './randomNotificationText'
+import { getRandomMessageWeeklyChallenge, getRandomMessageTwoNoteChallenge , getRandomMessagePoints } from './randomNotificationText'
 import { ModalInformationbox } from 'ModalInformationbox';
-import { ModalBooster } from 'ModalBooster';
 import { GamifiedPkmProfileView, VIEW_TYPE_GAMIFICATION_PROFILE } from "./view";
 import {
 	checkGamifiedPkmVersion,
-	getBoosterRunTimeFromVarName,
 	isMinutesPassed,
 	isOneDayBefore,
 	isSameDay,
 	isVersionNewerThanOther,
-	parseBadgeCSV2Dict,
 	rateDirectionForStatusPoints
 } from './Utils'
 import {ReleaseNotes} from "./ReleaseNotes";
@@ -52,6 +50,12 @@ import AvatarView from "./avatar/AvatarView.svelte";
 import {withCodeblockState} from "./avatar/stateProviders";
 import { GamificationMediatorImpl } from './GamificationMediatorImpl';
 import { MaturityCalculator } from './maturitycalculation'
+
+
+
+
+
+
 
 let pointsToReceived = 0;
 
@@ -68,11 +72,11 @@ export default class gamification extends Plugin {
 	private isProfileViewOpen = false;
 
 
-	async onload() {
+	async onload(): Promise<void> {
 		console.log('obsidian-pkm-gamification loaded!');
 
 		this.mediator = new GamificationMediatorImpl(this.settings, this);
-		this.maturityCalculator = new MaturityCalculator(this.app);
+		this.maturityCalculator = new MaturityCalculator(this.app, this.mediator);
 
 		this.addSettingTab(new GamificationPluginSettings(this.app, this, this.mediator));
 
@@ -234,12 +238,6 @@ export default class gamification extends Plugin {
 
 			});
 
-			this.addRibbonIcon("chevrons-right", "boost", async () => {
-				//this.mediator.setSettingNumber('streakbooster',80)
-				//await this.writeBadgeCSV(getBadgeDetails('Cerebral Maestro'), '24-01-03', 'level 21')
-
-			});
-
 			this.addRibbonIcon("chevrons-right", "update overview leaf", () => {
 				this.actualizeProfileLeaf().then(() => {if(debugLogs) console.log('Profile updated successfully')});
 			});
@@ -266,24 +264,10 @@ export default class gamification extends Plugin {
 			callback: () => this.closeProfileView(),
 		});
 
-		if(this.mediator.getSettingNumber('counterMajurityCalcInitial') >= 50){
-			this.addRibbonIcon("test-tube-2", "Boosters", async () => {
-				//const file: TFile | null = this.app.workspace.getActiveFile();
-				new ModalBooster(this.app, ` `, this.mediator).open();
-			});
-
-			this.addCommand({
-				id: 'booster',
-				name: 'Open booster pallete',
-				callback: async () => {
-					new ModalBooster(this.app, ` `, this.mediator).open();
-				},
-			});
-		}
 
 		this.addRibbonIcon("sprout", "Calculate note maturity", async () => {
 			//const file: TFile | null = this.app.workspace.getActiveFile();
-			await this.calculateNoteMajurity();
+			await this.calculateNotematurity();
 		});
 
 
@@ -315,12 +299,12 @@ export default class gamification extends Plugin {
 		// command: rate note maturity
 		this.addCommand({
 			id: 'rate-note-maturity',
-			name: 'Rate note majurity',
+			name: 'Rate note maturity',
 			checkCallback: (checking: boolean) => {
 				const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 				if (view) {
 					if (!checking) {
-						this.calculateNoteMajurity().then(() => {if(debugLogs) console.log('Note Maturity calculated')});
+						this.calculateNotematurity().then(() => {if(debugLogs) console.log('Note Maturity calculated')});
 					}
 					return true;
 				}
@@ -337,7 +321,7 @@ export default class gamification extends Plugin {
 				const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 				if (view) {
 					if (!checking) {
-						replaceFormatStrings(this.mediator.getSettingString('progressiveSumLayer2'),
+						this.replaceFormatStrings(this.mediator.getSettingString('progressiveSumLayer2'),
 							this.mediator.getSettingString('progressiveSumLayer3')).then(() =>
 						{if(debugLogs) console.log('Format Strings replaced for prog. sum.')});
 					}
@@ -355,13 +339,14 @@ export default class gamification extends Plugin {
 		const activeFile = activeView.file;
 		if (!activeFile) return;
 
-		//this.mediator.getSettingString('folderExclude')
-		const foldersToExclude = this.mediator.getSettingString('folderExclude');
-		const folderNames = foldersToExclude.split(',').map(folder => folder.trim());
+		//this.mediator.getSettingString('folderInclude')
+		const foldersToInclude = this.mediator.getSettingString('folderInclude');
+		const folderNames = foldersToInclude.split(',').map(folder => folder.trim()).filter(f => f.length > 0);
 
-		const isInExcludedFolder = folderNames.some(folderName => activeFile.path.includes(folderName));
+		// If no include folders defined, process everything
+		const isInIncludedFolder = folderNames.length === 0 || folderNames.some(folderName => activeFile.path.includes(folderName));
 
-		if (isInExcludedFolder) return;
+		if (!isInIncludedFolder) return;  // skip if not in an included folder
 
 		const currentTime = Date.now();
 
@@ -391,32 +376,87 @@ export default class gamification extends Plugin {
 
 
 	onFileRenamed(newPath: string) {
-		if(debugLogs) console.log(`${newPath}`);
-		const foldersToExclude = this.mediator.getSettingString('folderExclude');
-		if(debugLogs) console.log(`foldersToExclude: ${foldersToExclude}`);
-		const folderNames = foldersToExclude.split(',').map(folder => folder.trim() + '/');
+		if (debugLogs) console.log(`${newPath}`);
 
-		const isInExcludedFolder = folderNames.some(folderName => newPath.includes(folderName));
+		// Get include settings
+		const foldersToInclude = this.mediator.getSettingString('folderInclude');
+		const tagsToInclude = this.mediator.getSettingString('tagsInclude');
 
-		if (isInExcludedFolder) {
-			if(debugLogs) console.log(isInExcludedFolder);
+		const folderNames = foldersToInclude.split(',')
+			.map(folder => folder.trim() + '/')
+			.filter(f => f.length > 0);
+
+		const tagNames = tagsToInclude.split(',')
+			.map(tag => tag.trim())
+			.filter(t => t.length > 0);
+
+		// Folder condition
+		const inIncludedFolder =
+			folderNames.length === 0 || folderNames.some(folderName => newPath.includes(folderName));
+
+		// Tag condition (need file cache for tags)
+		const file = this.app.vault.getAbstractFileByPath(newPath);
+		let hasIncludedTag = false;
+		if (file instanceof TFile) {
+			const cache = this.app.metadataCache.getFileCache(file);
+			if (cache?.tags) {
+				const fileTags = cache.tags.map(t => t.tag.replace(/^#/, "")); // strip leading #
+				hasIncludedTag =
+					tagNames.length === 0 || tagNames.some(tag => fileTags.includes(tag));
+			}
+		}
+
+		// OR logic: if either folder or tags include, process
+		if (!(inIncludedFolder || hasIncludedTag)) {
+			if (debugLogs) console.log("Skipped: not in included folder or tags");
 			return;
 		}
 
 		this.triggerAction();
 	}
 
+private triggerAction() {
+		// This re-uses the logic from the "Rate note maturity" command,
+		// ensuring that automatic updates behave exactly like manual ones.
+		this.calculateNotematurity().then(() => {
+			if(debugLogs) console.log('Automatic note maturity update triggered and completed.');
+		});
+	}
 
-	triggerAction() {
-		if(this.mediator.getSettingBoolean('autoRateOnChange')){
-			this.calculateNoteMajurity().then(r => console.log(r));
-			//if(debugLogs) console.log(`File ${filePath} was edited and no further changes occurred.`);
+	private async migrateMaturityScale() {
+		const files = this.app.vault.getMarkdownFiles();
+		let migrationNeeded = false;
+
+		for (const file of files) {
+			const metadata = this.app.metadataCache.getFileCache(file);
+			const frontmatter = metadata?.frontmatter;
+			
+			if (frontmatter && frontmatter['note maturity'] !== undefined) {
+				const oldMaturity = frontmatter['note maturity'];
+				if (oldMaturity <= 5) {  // This indicates it's using the old scale
+					migrationNeeded = true;
+					// Convert from 0-5 to 0-10 scale
+					const newMaturity = Math.round(oldMaturity * 2);
+					
+					await this.app.fileManager.processFrontMatter(file, (fm) => {
+						fm['note maturity'] = newMaturity;
+					});
+				}
+			}
+		}
+
+		if (migrationNeeded) {
+			new Notice('Note maturity scale has been updated to 0-10 scale. Your notes have been automatically migrated.');
 		}
 	}
 
-
 	initializeAfterLayoutReady() {
 		try {
+			// Run migrations first
+			this.migrateMaturityScale().then(() => {
+				if(debugLogs) console.log('Maturity scale migration completed');
+			});
+
 			this.resetDailyGoals().then(() => {if(debugLogs) console.log('Daily Goals resetted')});
 			this.updateStatusBar(this.statusbarGamification).then(() =>
 				{if(debugLogs) console.log('Daily Goal status bar resettet')});
@@ -441,7 +481,7 @@ export default class gamification extends Plugin {
 		await this.profileLeafUpdateWeeklyChart(this.mediator.getSettingNumber('weeklyNoteCreationTask'));
 		await this.updateChartWeeklyColorReceived(this.mediator.getSettingString('colorBarReceived'));
 		await this.updateChartWeeklyColorToGo(this.mediator.getSettingString('colorBarToGo'));
-		await this.profileLeafUpdateMajurityList()
+		await this.profileLeafUpdatematurityList()
 	}
 
 
@@ -582,7 +622,7 @@ export default class gamification extends Plugin {
 	}
 
 
-	async profileLeafUpdateMajurityList() {
+	async profileLeafUpdatematurityList() {
 		const view = await this.getLeafAndView();
 
 		if (view instanceof GamifiedPkmProfileView) {
@@ -600,154 +640,41 @@ export default class gamification extends Plugin {
         this.mediator.setSettingNumber('xpForNextLevel', 1000);
         this.mediator.setSettingBoolean('badgeBoosterState', false);
         this.mediator.setSettingNumber('badgeBoosterFactor', 1);
-        await this.giveStatusPoints(0,'');
+        await this.giveStatusPoints(0);
         await this.updateStatusBar(this.statusbarGamification);
         this.mediator.updateProfileLeaf();
 		new ModalInformationbox(this.app, `Game is now reseted. Please delete the Profile Page: "${this.mediator.getSettingString('avatarPageName')}.md" manually.`).open();
     }
 
 
-    private async initializeGame(statusbarGamification: HTMLSpanElement) {
+private async initializeGame(statusbarGamification: HTMLSpanElement) {
 		this.mediator.setSettingString('gamificationStartDate', format(new Date(), 'yyyy-MM-dd'));
 		await this.saveSettings();
 
-		const fileCountMap: TFile[] | null = await this.maturityCalculator.getFileMap(this.app, this.mediator.getSettingString('tagsExclude'), this.mediator.getSettingString('folderExclude'));
-		if (fileCountMap !== null) {
-			if(debugLogs) console.debug(`fileCountMap loaded. Number of files: ${fileCountMap.length}`);
+		const filesToProcess: TFile[] | null = await this.maturityCalculator.getFileMap(
+			this.mediator.getSettingString('tagsInclude'),
+			this.mediator.getSettingString('folderInclude')
+		);
 
-			let pointsReceived = 0; // to have one message at the end how many points received
+		if (filesToProcess && filesToProcess.length > 0) {
+			new Notice(`Initializing PKM stats for ${filesToProcess.length} notes...`, 4000);
 
-			for (const fileName of fileCountMap) {
-				const file = fileName
-				const fileContents = await this.app.vault.read(file);
-				const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (activeView && activeView.file && activeView.file.path === file.path) {
-					console.warn(`File ${file.path} is currently open. Skipping.`);
-					continue;
-				}
-				//if(debugLogs) console.debug(`fileName.basename: ${fileName.basename}`)
-				const fileLength = this.maturityCalculator.countCharactersInActiveFile(fileContents, fileName.basename);
-				const rateFileLength = this.maturityCalculator.rateNoteLength(fileLength);
-				const {
-					charCount,
-					highlightedCount,
-					boldCount
-				} = this.maturityCalculator.countLayer2AndLayer3Characters(fileContents, fileName.basename, this.mediator.getSettingString('progressiveSumLayer2'), this.mediator.getSettingString('progressiveSumLayer3'));
-				const rateProgressiveSum: number = this.maturityCalculator.rateProgressiveSummarization(charCount, highlightedCount, boldCount);
-				const fileNameRate = this.maturityCalculator.rateLengthFilename(file.name);
-				const inlinkNumber = this.maturityCalculator.count_inlinks(file);
-				const inlinkClass = this.maturityCalculator.rateInlinks(inlinkNumber)//, fileCountMap.size);
-				const rateOut = this.maturityCalculator.rateOutlinks(this.maturityCalculator.getNumberOfOutlinks(file, this.app));
-				const noteMajurity = this.maturityCalculator.rateLevelOfMaturity(rateFileLength, fileNameRate, inlinkClass, rateOut, rateProgressiveSum);
-
-
-				if(debugLogs) console.debug(`Processing file ${fileName.basename} in path ${fileName.path}`);
-
-				try {
-					await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
-						if (rateDirectionForStatusPoints(frontmatter['note-maturity'], noteMajurity) >= 1) {
-							//pointsReceived += pointsNoteMajurity * rateDirectionForStatusPoints(frontmatter['note-maturity'], noteMajurity)
-							this.giveStatusPoints(pointsNoteMajurity * rateDirectionForStatusPoints("frontmatter['note-maturity']", noteMajurity),'fromNoteMajurity')
-							pointsReceived += pointsToReceived;
-						} else if (!('note-maturity' in frontmatter)) {
-							//pointsReceived += pointsNoteMajurity * rateDirectionForStatusPoints("0", noteMajurity)
-							this.giveStatusPoints(pointsNoteMajurity * rateDirectionForStatusPoints("0", noteMajurity),'fromNoteMajurityFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate) >= 1 && 'title-class' in frontmatter) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate),'fromTitleClass')
-							pointsReceived += pointsToReceived;
-						} else if (!('title-class' in frontmatter)) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints("0", fileNameRate)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", fileNameRate),'fromTitleClassFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength) >= 1) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength),'fromNoteLengthClass')
-							pointsReceived += pointsToReceived;
-						} else if (!('note-length-class' in frontmatter)) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints("0", rateFileLength)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateFileLength),'fromNoteLengthClassFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass) >= 1) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass),'fromInlinkClass')
-							pointsReceived += pointsToReceived;
-						} else if (!('inlink-class' in frontmatter)) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints("0", inlinkClass)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", inlinkClass),'fromInlinkClassFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut) >= 1) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut),'fromOutlinkClass')
-							pointsReceived += pointsToReceived;
-						} else if (!('outlink-class' in frontmatter)) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints("0", rateOut)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateOut),'fromOutlinkClassFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum) >= 1) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum),'fromProgressiveTummarizationMaturity')
-							pointsReceived += pointsToReceived;
-						} else if (!('progressive-summarization-maturity' in frontmatter)) {
-							//pointsReceived += pointsMajurity * rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum)
-							this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateProgressiveSum),'fromProgressiveTummarizationMaturityFirstTime')
-							pointsReceived += pointsToReceived;
-						}
-
-						this.writeFrontmatter(frontmatter, fileNameRate, rateFileLength, inlinkClass, rateOut, rateProgressiveSum, noteMajurity);
-					});
-				} catch (e) {
-					if (e?.name === 'YAMLParseError') {
-						const errorMessage = `Update majuritys failed Malformed frontamtter on this file : ${file.path} ${e.message}`;
-						new Notice(errorMessage, this.mediator.getSettingNumber('timeShowNotice') * mil2sec);
-						console.error(errorMessage);
-					}
-				}
-			}
-			if (pointsReceived > 0) {
-				new Notice(`${pointsReceived} Points received`,this.mediator.getSettingNumber('timeShowNotice') * mil2sec)
-				if(debugLogs) console.debug(`${pointsReceived} Points received`)
+			for (const file of filesToProcess) {
+				// The core of the loop is now just one clean call.
+				await this.calculateAndWriteNoteMaturity(file);
 			}
 
+			new Notice(`Initialization complete! All notes have been updated.`, 5000);
+			await this.updateStatusBar(this.statusbarGamification);
+			await this.actualizeProfileLeaf();
 
-		// Inside your function where you want to introduce a delay
-		setTimeout(async () => {
-			// Code that you want to execute after the delay
-			const initBadge: Badge = getBadgeForInitLevel(this.mediator.getSettingNumber('statusLevel'));
-			new Notice(`You've earned the "${initBadge.name}" badge. ${initBadge.description}`,this.mediator.getSettingNumber('timeShowNotice') * mil2sec * 1.2)
-			if(debugLogs) console.log(`You earned ${initBadge.name} - ${initBadge.description}`)
-			await this.boosterForInit()
-			await this.updateStatusBar(statusbarGamification)
-			await this.writeBadgeCSV(initBadge, window.moment().format('YYYY-MM-DD'),'level ' + (this.mediator.getSettingNumber('statusLevel')).toString())
-		}, 2000); // 2000 milliseconds = 2 seconds
-
-			new ModalInformationbox(this.app, `Finallized gamification initialistation!\nCongratulation, you earned ${pointsReceived} Points!\n\nCheck the Profile Page: "${this.mediator.getSettingString('avatarPageName')}.md"\n\nYou received an initialisation Booster aktiv for your first level ups. Game on!`).open();
+		} else {
+			new Notice('No files found to initialize.');
+			console.log("Gamification: No files matched the include criteria for initialization.");
 		}
 	}
 
-
-	private writeFrontmatter(frontmatter: any, fileNameRate: number, rateFileLength: number, inlinkClass: number, rateOut: number, rateProgressiveSum: number, noteMajurity: number) {
-		frontmatter['title-class'] = this.maturityCalculator.rateDirection(frontmatter['title-class'], fileNameRate)
-		frontmatter['note-length-class'] = this.maturityCalculator.rateDirection(frontmatter['note-length-class'], rateFileLength)
-		frontmatter['inlink-class'] = this.maturityCalculator.rateDirection(frontmatter['inlink-class'], inlinkClass)
-		frontmatter['outlink-class'] = this.maturityCalculator.rateDirection(frontmatter['outlink-class'], rateOut)
-		frontmatter['progressive-summarization-maturity'] = this.maturityCalculator.rateDirection(frontmatter['progressive-summarization-maturity'], rateProgressiveSum)
-		frontmatter['note-maturity'] = this.maturityCalculator.rateDirection(frontmatter['note-maturity'], noteMajurity)
-	}
-
-
-	onunload() {
+	onunload(): void {
 		console.log('obsidian-pkm-gamification unloaded!');
 
 		// Clear the timer when the plugin is unloaded
@@ -764,6 +691,60 @@ export default class gamification extends Plugin {
 		this.isProfileViewOpen = false; // Reset the flag when the plugin is unloaded
 	}
 
+	private async calculateAndWriteNoteMaturity(file: TFile): Promise<void> {
+    if (!file) {
+        console.error("calculateAndWriteNoteMaturity was called with no file.");
+        return;
+    }
+
+    try {
+        const content = await this.app.vault.cachedRead(file);
+        const fileCache = this.app.metadataCache.getFileCache(file);
+
+        // --- 1. Gather Raw Data ---
+        const charCount = this.maturityCalculator.countCharactersInActiveFile(content, file.basename);
+        const outlinks = fileCache?.links?.length || 0;
+        // Count inlinks using resolvedLinks - counts how many other files link to this file
+        const inlinks = Object.values(this.app.metadataCache.resolvedLinks)
+            .reduce((count, links) => count + (links[file.path] || 0), 0);
+
+        // --- 2. Calculate Individual Scores (0-10) ---
+        const noteLengthScore = this.maturityCalculator.rateNoteLength(charCount);
+        const inlinkScore = this.maturityCalculator.rateInlinks(inlinks);
+        const outlinkScore = this.maturityCalculator.rateOutlinks(outlinks);
+        const tagScore = this.maturityCalculator.rateTagScore(content);
+        const progSumScore = this.maturityCalculator.rateProgressiveSummarizationFromContent(content);
+
+        // --- 3. Calculate Final Aggregated Score ---
+        const finalMaturityScore = this.maturityCalculator.rateLevelOfMaturity(
+            noteLengthScore, // Pass the already calculated scores
+            content,
+            inlinkScore,
+            outlinkScore,
+            progSumScore
+        );
+
+        // --- 4. Write to Frontmatter ---
+        await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+            frontmatter['note length'] = noteLengthScore;
+            frontmatter['inlink score'] = inlinkScore;
+            frontmatter['outlink score'] = outlinkScore;
+            frontmatter['tag score'] = tagScore;
+            frontmatter['progressive summarization'] = progSumScore;
+            frontmatter['note maturity'] = finalMaturityScore;
+        });
+
+    } catch (e) {
+        console.error("Gamification Plugin: Failed to process note maturity for", file.basename, e);
+        new Notice(`Failed to update statistics for ${file.basename}`);
+    }
+}
+
+	
+	// --- Process frontmatter for a single file ---
+	private async processFrontmatterForFile(file: TFile, content: string): Promise<void> {
+		await this.calculateAndWriteNoteMaturity(file);
+	}
 
 	async openProfileView() {
 		if (this.isProfileViewOpen) {
@@ -806,7 +787,7 @@ export default class gamification extends Plugin {
 	}
 
 
-	closeProfileView() {
+	closeProfileView(): void {
 		this.app.workspace.detachLeavesOfType(VIEW_TYPE_GAMIFICATION_PROFILE);
 		this.isProfileViewOpen = false; // Set the flag to indicate the view is closed
 
@@ -814,243 +795,51 @@ export default class gamification extends Plugin {
 		this.mediator.setSettingBoolean('showProfileLeaf', false);
 	}
 
-
-	async calculateNoteMajurity(){
-		const file: TFile | null= this.app.workspace.getActiveFile();
-		if (file == null) {
-			console.error('got no file, propably none is active')
-		}
-
-		let detectIfNoteIsFirstTimeRated = false;
-
-		// get file content length
-		const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
-		const fileContents = activeView?.editor.getValue();
-		const fileName = activeView?.file?.basename;
-		if (fileName === null || fileName === undefined) {
-			console.error("File name is null or undefined. Stopping further processing.");
+	async calculateNotematurity(): Promise<void> {
+		const file: TFile | null = this.app.workspace.getActiveFile();
+		if (!file) {
+			new Notice('No active file to rate.');
+			console.error('calculateNotematurity: No active file found.');
 			return;
 		}
-		
 
-		let rateFileLength = 0;
-		let fileLength = 0;
-		let rateProgressiveSum = 0;
+		// Call our new, centralized function
+		await this.calculateAndWriteNoteMaturity(file);
 
-		if (fileContents !== undefined) {
-			fileLength = this.maturityCalculator.countCharactersInActiveFile(fileContents, fileName);
-			rateFileLength = this.maturityCalculator.rateNoteLength(fileLength);
+		// Update UI elements
+		new Notice('Note maturity updated!');
+		await this.updateStatusBar(this.statusbarGamification);
+		await this.actualizeProfileLeaf();
 
-			if (fileContents !== null) {
-				const { charCount, highlightedCount, boldCount } = this.maturityCalculator.countLayer2AndLayer3Characters(fileContents, fileName, this.mediator.getSettingString('progressiveSumLayer2'), this.mediator.getSettingString('progressiveSumLayer3'));
-				rateProgressiveSum = this.maturityCalculator.rateProgressiveSummarization(charCount, highlightedCount, boldCount);
-			}
+		// The old logic for daily/weekly challenges was here but seems disconnected.
+		// We will handle that separately if needed. For now, this is cleaner.
 		}
 
-		let fileNameRate = 0;
-		let inlinkNumber = 0;
-		let inlinkClass = 0;
-		let rateOut = 0;
+async resetDailyGoals() {
+    let reset = false;
+    await this.mediator.loadSettings();
 
-		if (file !== null) {
-			fileNameRate = this.maturityCalculator.rateLengthFilename(file.name ?? '');
-			inlinkNumber = this.maturityCalculator.count_inlinks(file);
-			inlinkClass = this.maturityCalculator.rateInlinks(inlinkNumber)//, numAllFiles)
-			rateOut = this.maturityCalculator.rateOutlinks(this.maturityCalculator.getNumberOfOutlinks(file, this.app));
+    // Daily reset check
+    if (!isSameDay(window.moment(this.mediator.getSettingString('dailyNoteCreationDate'), 'DD.MM.YYYY'))) {
+        this.mediator.setSettingNumber('dailyNoteCreationTask', 0);
+        this.mediator.setSettingString('dailyNoteCreationDate', window.moment().format('DD.MM.YYYY'));
+        await this.decreaseStreakbooster(); // Part of the core streak system
+        reset = true;
+    }
 
-			const noteMajurity = this.maturityCalculator.rateLevelOfMaturity(rateFileLength, fileNameRate, inlinkClass, rateOut, rateProgressiveSum);
-			
-			
-			
-			this.mediator.setSettingNumber('counterMajurityCalc',this.mediator.getSettingNumber('counterMajurityCalc') + 1)
-			
-			
-			try {
-				await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
-					if (frontmatter) {
-						let pointsReceived = 0; // to have one message at the end how many points received
-						if (rateDirectionForStatusPoints(frontmatter['note-maturity'], noteMajurity) >= 1){
-							if(debugLogs) console.debug(`note-maturity >=1`)
-							//pointsReceived += pointsNoteMajurity*rateDirectionForStatusPoints(frontmatter['note-maturity'], noteMajurity)
-							const newLevel = this.giveStatusPoints(pointsNoteMajurity * rateDirectionForStatusPoints("frontmatter['note-maturity']", noteMajurity),'fromNoteMajurity')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						} else if (!('note-maturity' in frontmatter)){
-							//pointsReceived += pointsNoteMajurity*rateDirectionForStatusPoints("0", noteMajurity)
-							const newLevel = this.giveStatusPoints(pointsNoteMajurity * rateDirectionForStatusPoints("0", noteMajurity),'fromNoteMajurityFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel);
-							detectIfNoteIsFirstTimeRated = true;
-							this.mediator.setSettingNumber('counterMajurityCalcInitial',this.mediator.getSettingNumber('counterMajurityCalcInitial') + 1)
-							this.mediator.acquireIngredients(chanceToEarnIngredient,1,5);
-							if(this.mediator.getSettingNumber('counterMajurityCalcInitial') == 50){
-								new ModalInformationbox(this.app, `🚀 Introducing Boosters! 🚀Level up faster, you enabled the next stage! Craft Boosters for an accelerated knowledge journey. Click the "test-tube" on the right or type 'Open Booster Palette' to get started! you got one booster as a gift, so try it out!🌟📚🔍`).open();
-							}
-						}
+    // Weekly reset check
+    if (!isOneDayBefore(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY'))
+        && !isSameDay(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY'))) {
+        this.mediator.setSettingNumber('weeklyNoteCreationTask', 0);
+        this.mediator.setSettingString('weeklyNoteCreationDate', window.moment().format('DD.MM.YYYY'));
+        reset = true;
+    }
 
-						if (rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate) >= 1 && 'title-class' in frontmatter){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['title-class'], fileNameRate),'fromTitleClass')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						} else if (!('title-class' in frontmatter)){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints("0", fileNameRate)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", fileNameRate),'fromTitleClassFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength) >= 1){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['note-length-class'], rateFileLength),'fromNoteLengthClass')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}else if (!('note-length-class' in frontmatter)){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints("0", rateFileLength)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateFileLength),'fromNoteLengthClassFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass) >= 1){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['inlink-class'], inlinkClass),'fromInlinkClass')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}else if (!('inlink-class' in frontmatter)){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints("0", inlinkClass)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", inlinkClass),'fromInlinkClassFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut) >= 1){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['outlink-class'], rateOut),'fromOutlinkClass')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}else if (!('outlink-class' in frontmatter)){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints("0", rateOut)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateOut),'fromOutlinkClassFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}
-
-						if (rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum) >= 1){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum),'fromProgressiveTummarizationMaturity')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}else if (!('progressive-summarization-maturity' in frontmatter)){
-							//pointsReceived += pointsMajurity*rateDirectionForStatusPoints(frontmatter['progressive-summarization-maturity'], rateProgressiveSum)
-							const newLevel = this.giveStatusPoints(pointsMajurity * rateDirectionForStatusPoints("0", rateProgressiveSum),'fromProgressiveTummarizationMaturityFirstTime')
-							pointsReceived += pointsToReceived;
-							this.decisionIfBadge(newLevel)
-						}
-						//if(debugLogs) console.debug(`pointsReceived: ${pointsReceived}`)
-						if (pointsReceived > 0){
-							const messagePoints = getRandomMessagePoints(pointsReceived);
-							new Notice(messagePoints,this.mediator.getSettingNumber('timeShowNotice') * mil2sec)
-							if(debugLogs) console.debug(messagePoints)
-						}
-
-						this.writeFrontmatter(frontmatter, fileNameRate, rateFileLength, inlinkClass, rateOut, rateProgressiveSum, noteMajurity);
-					}
-				});
-			} catch (e) {
-				if (e?.name === 'YAMLParseError') {
-					const errorMessage = `Update majuritys failed Malformed frontamtter on this file : ${file.path} ${e.message}`;
-					new Notice(errorMessage, this.mediator.getSettingNumber('timeShowNotice') * mil2sec);
-					console.error(errorMessage);
-				}
-			}
-			new Notice('note majurity updated!');
-			if(debugLogs) console.debug('note majurity updated!')
-			await this.updateStatusBar(this.statusbarGamification)
-			await this.actualizeProfileLeaf();
-		} else {
-			console.error('file was not found to calculate majurities. Make sure one is active.')
-		}
-		if (detectIfNoteIsFirstTimeRated){
-			await this.increaseDailyCreatedNoteCount();
-			await this.increaseWeeklyCreatedNoteCount();
-			await this.actualizeProfileLeaf();
-		}
-	}
-
-
-	async resetDailyGoals(){
-		let reset = false;
-		await this.mediator.loadSettings()
-		if(!isSameDay(window.moment(this.mediator.getSettingString('dailyNoteCreationDate'), 'DD.MM.YYYY'))){
-			this.mediator.setSettingNumber('dailyNoteCreationTask', 0);
-			this.mediator.setSettingString('dailyNoteCreationDate', window.moment().format('DD.MM.YYYY'))
-			await this.saveSettings();
-			if(debugLogs) console.debug(`reset daily Challenge`)
-			reset = true;
-		}
-		if(!isOneDayBefore(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY')) && !isSameDay(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY'))){
-			const daysPassed = window.moment().diff(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY'), 'days') - 1; //today is still a chance. 
-			this.mediator.setSettingNumber('weeklyNoteCreationTask', 0);
-			this.mediator.setSettingNumber('weeklyNoteCreationTaskContinuously', 0);
-			this.mediator.setSettingString('weeklyNoteCreationDate', window.moment().subtract(1, 'day').format('DD.MM.YYYY'))
-			await this.decreaseStreakbooster();
-			if(debugLogs) console.debug(`${daysPassed} days passed`)
-			await this.saveSettings();
-			await this.updateStatusBar(this.statusbarGamification)
-			if(debugLogs) console.debug(`reset weekly Challenge`)
-			reset = true;
-		}
-		if(isOneDayBefore(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY')) && this.mediator.getSettingNumber('weeklyNoteCreationTask') == 7){
-			this.mediator.setSettingNumber('weeklyNoteCreationTask', 0);
-			this.mediator.setSettingString('weeklyNoteCreationDate', window.moment().subtract(1, 'day').format('DD.MM.YYYY'))
-			await this.saveSettings();
-			reset = true;
-		}
-		if (reset){
-			await this.actualizeProfileLeaf();
-		}
-
-		// deactivate boosters
-		if (this.mediator.getSettingBoolean('boosterFactorPerpetualProgress') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDatePerpetualProgress'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('perpetualProgress'))){
-			this.mediator.setSettingBoolean('boosterFactorPerpetualProgress',false);
-			if(debugLogs) console.debug('"Perpetual Progress" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorStrategicSynapses') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateStrategicSynapses'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('strategicSynapses'))){
-			this.mediator.setSettingBoolean('boosterFactorStrategicSynapses',false);
-			if(debugLogs) console.debug('"Strategic Synapses" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorLinkersLode') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateLinkersLode'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('linkersLode'))){
-			this.mediator.setSettingBoolean('boosterFactorLinkersLode',false);
-			if(debugLogs) console.debug('"Linkers Lode" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorRecursiveReflection') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateRecursiveReflection'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('recursiveReflection'))){
-			this.mediator.setSettingBoolean('boosterFactorRecursiveReflection',false);
-			if(debugLogs) console.debug('"Recursive Reflection" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorSynapticSurge') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateSynapticSurge'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('synapticSurge'))){
-			this.mediator.setSettingBoolean('boosterFactorSynapticSurge',false);
-			if(debugLogs) console.debug('"Synaptic Surge" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorTitleTitan') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateTitleTitan'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('titleTitan'))){
-			this.mediator.setSettingBoolean('boosterFactorTitleTitan',false);
-			if(debugLogs) console.debug('"Title Titan" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorPrecisionPrism') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDatePrecisionPrism'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('precisionPrism'))){
-			this.mediator.setSettingBoolean('boosterFactorPrecisionPrism',false);
-			if(debugLogs) console.debug('"Precision Prism" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorHyperlinkHarmony') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateHyperlinkHarmony'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('hyperlinkHarmony'))){
-			this.mediator.setSettingBoolean('boosterFactorHyperlinkHarmony',false);
-			if(debugLogs) console.debug('"Hyperlink Harmony" has ended.')
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorEphemeralEuphoria') == true && isMinutesPassed(window.moment(this.mediator.getSettingString('boosterDateEphemeralEuphoria'), 'YYYY-MM-DD HH:mm:ss'),getBoosterRunTimeFromVarName('ephemeralEuphoria'))){
-			this.mediator.setSettingBoolean('boosterFactorEphemeralEuphoria',false);
-			if(debugLogs) console.debug('"Ephemeral Euphoria" has ended.')
-		}
-
-	}
-
+    if (reset) {
+        await this.saveSettings();
+        await this.updateStatusBar(this.statusbarGamification);
+    }
+}
 
 	async increaseDailyCreatedNoteCount(){
 		let newDailyNoteCreationTask = this.mediator.getSettingNumber('dailyNoteCreationTask');
@@ -1066,18 +855,14 @@ export default class gamification extends Plugin {
 				await this.increaseStreakbooster(streakboosterIncreaseDaily)
 				await this.saveSettings();
 				await this.updateStatusBar(this.statusbarGamification)
-				await this.giveStatusPoints(pointsForDailyChallenge,'formIncreaseDailyCreatedNoteCount')
-				const message = getRandomMessageTwoNoteChallenge(pointsForDailyChallenge * (this.mediator.getSettingNumber('badgeBoosterFactor') + this.mediator.getSettingNumber('streakbooster')));
+				await this.giveStatusPoints(pointsForDailyChallenge)
 				if(debugLogs) console.debug(`daily Challenge reached! ${newDailyNoteCreationTask}/2 created.`)
-				new Notice(message,this.mediator.getSettingNumber('timeShowNotice') * mil2sec)
-				if(debugLogs) console.debug(message)
 			} else {
 				// nothing else to do here
 				if(debugLogs) console.debug(`${newDailyNoteCreationTask}/2 Notes created today.`)
 			}
 		}
 	}
-
 
 	async increaseWeeklyCreatedNoteCount(){
 		if(isOneDayBefore(window.moment(this.mediator.getSettingString('weeklyNoteCreationDate'), 'DD.MM.YYYY'))){
@@ -1104,44 +889,23 @@ export default class gamification extends Plugin {
 			this.mediator.setSettingNumber('weeklyNoteCreationTask', currentWeeklyCreatedNotes);
 			this.mediator.setSettingNumber('weeklyNoteCreationTaskContinuously', weeklyNoteCreationTaskContinuously);
 			await this.saveSettings();
-			await this.checkForContinuouslyNoteCreation(weeklyNoteCreationTaskContinuously)
 			await this.checkForWeeklyNoteChallengeEvaluation(currentWeeklyCreatedNotes);
 		}
 	}
 
 
-	private async checkForContinuouslyNoteCreation(noteCount: number){
-		if (noteCount == 30){
-			await this.giveSecretBadge(this.mediator.getSettingNumber('statusLevel'), getBadge('Consistent Lore Weaver'));
-		} else if (noteCount == 90){
-			await this.giveSecretBadge(this.mediator.getSettingNumber('statusLevel'), getBadge('Knowledge Artisan Stalwart'));
-		} else if (noteCount == 180){
-			await this.giveSecretBadge(this.mediator.getSettingNumber('statusLevel'), getBadge('Wisdom Architect Virtuoso'));
-		} else if (noteCount == 365){
-			await this.giveSecretBadge(this.mediator.getSettingNumber('statusLevel'), getBadge('Eternal Scholar Maestro'));
-		} else if (noteCount == 730){
-			await this.giveSecretBadge(this.mediator.getSettingNumber('statusLevel'), getBadge('Divine Omniscience Overlord'));
-		}
-	}
 
 
 	private async checkForWeeklyNoteChallengeEvaluation(newWeeklyNoteCreationTask: number) {
 		if (newWeeklyNoteCreationTask <= 6) {
-			// update Avatar Page
 			await this.actualizeProfileLeaf();
-			if(debugLogs) console.debug(`${newWeeklyNoteCreationTask}/7 Notes created in a chain.`)
 		} else if (newWeeklyNoteCreationTask == 7) {
 			await this.increaseStreakbooster(streakboosterIncreaseWeekly);
 			await this.saveSettings();
 			await this.updateStatusBar(this.statusbarGamification)
-			await this.giveStatusPoints(pointsForWeeklyChallenge, 'fromCheckForWeeklyNoteChallengeEvaluation')
-			if(debugLogs) console.debug(`Weekly Challenge reached! ${newWeeklyNoteCreationTask}/7 created in a chain.`)
-			const message = getRandomMessageWeeklyChallenge(pointsForWeeklyChallenge * (this.mediator.getSettingNumber('badgeBoosterFactor') + this.mediator.getSettingNumber('streakbooster')));
-			new Notice(message,this.mediator.getSettingNumber('timeShowNotice') * mil2sec)
-			if(debugLogs) console.debug(message)
-		} else {
-			// nothing else to do here
-			if(debugLogs) console.debug(`${newWeeklyNoteCreationTask}/7 Notes created in a chain.`)
+			await this.giveStatusPoints(pointsForWeeklyChallenge)
+			new Notice(`Weekly challenge completed! Created 7 notes this week.`, 
+				this.mediator.getSettingNumber('timeShowNotice') * mil2sec)
 		}
 	}
 
@@ -1186,75 +950,25 @@ export default class gamification extends Plugin {
 		await this.saveData(this.settings);
 	}
 
+// @ts-ignore
+async giveStatusPoints(pointsToAdd: number): Promise<boolean> {
+    const streakbooster = this.mediator.getSettingNumber('streakbooster');
 
-	// @ts-ignore
-	async giveStatusPoints(pointsToAdd: number, caller: string): Promise<boolean>{
-		let boosterFactor = 1;
-		const streakbooster = this.mediator.getSettingNumber('streakbooster');
-		let boosterFactorPerpetualProgress = 0;
-		let boosterFactorStrategicSynapses = 0;
-		let boosterFactorLinkersLode = 0;
-		let boosterFactorRecursiveReflection = 0;
-		let boosterFactorSynapticSurge = 0;
-		let boosterFactorTitleTitan = 0;
-		let boosterFactorPrecisionPrism = 0;
-		let boosterFactorHyperlinkHarmony = 0;
-		let boosterFactorEphemeralEuphoria = 0;
-		
-		if (this.mediator.getSettingBoolean('badgeBoosterState')){
-			boosterFactor = this.mediator.getSettingNumber('badgeBoosterFactor');
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorPerpetualProgress')){
-			boosterFactorPerpetualProgress = 3;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorStrategicSynapses')){
-			boosterFactorStrategicSynapses = 3;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorLinkersLode')){
-			boosterFactorLinkersLode = 10;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorRecursiveReflection') && ( caller == 'fromNoteMajurity' || caller == 'fromTitleClass' || caller == 'fromNoteLengthClass' || caller == 'fromInlinkClass' || caller == 'fromOutlinkClass' || caller == 'fromProgressiveTummarizationMaturity')){
-			boosterFactorRecursiveReflection = 5;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorSynapticSurge') && (caller == 'fromInlinkClass' || caller == 'fromOutlinkClass')){
-			boosterFactorSynapticSurge = 20;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorTitleTitan') && caller == 'fromTitleClass'){
-			boosterFactorTitleTitan = 4;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorPrecisionPrism') && caller == 'fromNoteLengthClass'){
-			boosterFactorPrecisionPrism = 4;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorHyperlinkHarmony') && (caller == 'fromInlinkClass' || caller == 'fromOutlinkClass')){
-			boosterFactorHyperlinkHarmony = 5;
-		}
-		if (this.mediator.getSettingBoolean('boosterFactorEphemeralEuphoria')){
-			boosterFactorEphemeralEuphoria = 80;
-		}
-		
-		pointsToReceived = Math.round(pointsToAdd * (boosterFactor + streakbooster + boosterFactorPerpetualProgress + boosterFactorStrategicSynapses + boosterFactorLinkersLode + boosterFactorRecursiveReflection + boosterFactorSynapticSurge + boosterFactorTitleTitan + boosterFactorPrecisionPrism + boosterFactorHyperlinkHarmony + boosterFactorEphemeralEuphoria ))
-		const pointsTotal = pointsToReceived + this.mediator.getSettingNumber('statusPoints')
-		this.mediator.setSettingNumber('statusPoints', pointsTotal)
+    // Calculate points with streak multiplier
+    const pointsToReceived = Math.round(pointsToAdd * (1 + streakbooster));
+    const pointsTotal = pointsToReceived + this.mediator.getSettingNumber('statusPoints');
+    this.mediator.setSettingNumber('statusPoints', pointsTotal);
 
+    // Level up check
+    const level = getLevelForPoints(pointsTotal);
+    if (this.mediator.getSettingNumber('statusLevel') < level.level) {
+        this.mediator.setSettingNumber('statusLevel', level.level);
+        new Notice(`With ${pointsTotal} points, you've reached level ${level.level}!`,
+            this.mediator.getSettingNumber('timeShowNotice') * 1000 * 1.2);
+    }
 
-		const level = getLevelForPoints(pointsTotal);
-		const receiveBadge = false
-		if ( this.mediator.getSettingNumber('statusLevel') < level.level){
-			//receiveBadge = checkIfReceiveABadge(this.mediator.getSettingNumber('statusLevel'), level.level)
-			this.mediator.setSettingNumber('statusLevel', level.level)
-			new Notice(`With ${pointsTotal} points, the current level is ${level.level}.`,this.mediator.getSettingNumber('timeShowNotice') * mil2sec * 1.2)
-			if(level.level == 5) {
-				new ModalInformationbox(this.app, `🚀 New Boosters received! Check out your crafting area!`).open();
-			} else if (level.level == 6){
-				new ModalInformationbox(this.app, `🚀 New Boosters received! Check out your crafting area!`).open();
-			}
-			await this.giveBadge(level.level);
-		}
-
-		return receiveBadge;
-
-	}
-
+    return false; // Return value is no longer used for badge checks
+}
 
 	async increaseStreakbooster(increaseValue: number) {
 		const oldBoosterFactor = this.mediator.getSettingNumber('streakbooster');
@@ -1267,11 +981,7 @@ export default class gamification extends Plugin {
 		// Send message if newBoosterFactor crosses a multiple of 5
 		const oldIntegerPart = Math.floor(oldBoosterFactor);
 		const newIntegerPart = Math.floor(newBoosterFactor);
-		if (oldBoosterFactor <= 80 && newBoosterFactor <= 80 && newBoosterFactor > oldBoosterFactor &&
-			newIntegerPart !== oldIntegerPart && newIntegerPart % 5 === 0) {
-			new Notice(getRandomMessageBoosterFactor(),this.mediator.getSettingNumber('timeShowNotice') * mil2sec * 1.2)
-			console.log(`${getRandomMessageBoosterFactor()} : ${newBoosterFactor}`)
-		}
+
 
 		if (debugLogs) console.debug(`newBoosterFakfor: ${newBoosterFactor}`);
 
@@ -1301,156 +1011,86 @@ export default class gamification extends Plugin {
 	}
 
 
-	async giveBadge(currenLevel: number){
-		const badge = getBadgeForLevel(currenLevel,true)
-		const badgeDict = parseBadgeCSV2Dict(this.mediator.getSettingString('receivedBadges'));
-		if (!badgeDict[badge.name]) {
-			await this.writeBadgeCSV(badge, window.moment().format('YYYY-MM-DD'), 'level ' + currenLevel.toString())
-
-		}
-	}
-
-	async giveSecretBadge(currenLevel: number, badge: Badge){
-		const badgeDict = parseBadgeCSV2Dict(this.mediator.getSettingString('receivedBadges'));
-		if (!badgeDict[badge.name]) {
-			await this.writeBadgeCSV(badge, window.moment().format('YYYY-MM-DD'), 'level ' + currenLevel.toString())
-		}
-	}
-
-
-	async decisionIfBadge(newLevel: Promise<boolean>){
-		newLevel.then((result: boolean)=> {
-			if(result){
-				const badge : Badge = getBadgeForLevel(this.mediator.getSettingNumber('statusLevel'), false)
-				new Notice(`You've earned the "${badge.name}" badge. ${badge.description}`,this.mediator.getSettingNumber('timeShowNotice') * mil2sec * 1.2)
-				if(debugLogs) console.debug(`You've earned the "${badge.name}" badge. ${badge.description}`)
-				this.mediator.setSettingBoolean('badgeBoosterState', false);
-				this.mediator.setSettingNumber('badgeBoosterFactor', 1);
-				this.writeBadgeCSV(badge, window.moment().format('YYYY-MM-DD'), 'level ' + this.mediator.getSettingNumber('statusLevel').toString())
-			}
-		});
-	}
-
-
+	// --- Remove old keys safely ---
 	async removeKeysFromFrontmatter() {
-		const { vault } = this.app
-		const fileCountMap = await this.maturityCalculator.getFileCountMap(this.app, this.mediator.getSettingString('tagsExclude'), this.mediator.getSettingString('folderExclude'));
-		if (fileCountMap != null){
-			for (const fileName of fileCountMap.keys()) {
-				const files = vault.getFiles();
-				const file = files.find(file => file.basename === fileName);
-				if (!file) {
-					console.warn(`File ${fileName} not found.`);
-					continue;
-				}
-				if(debugLogs) console.debug(`Processing file ${fileName}`);
-				try {
-					await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
-						delete frontmatter['title-class']
-						delete frontmatter['note-length-class']
-						delete frontmatter['inlink-class']
-						delete frontmatter['outlink-class']
-						delete frontmatter['progressive-summarization-maturity']
-						delete frontmatter['note-maturity']
-					});
-				} catch (e) {
-					if (e?.name === 'YAMLParseError') {
-						const errorMessage = `Update majuritys failed Malformed frontmatter ${e.message}`;
-						new Notice(errorMessage, this.mediator.getSettingNumber('timeShowNotice') * mil2sec);
-						console.error(errorMessage);
+		const fileCountMap = await this.maturityCalculator.getFileCountMap(
+			this.mediator.getSettingString('tagsInclude'),
+			this.mediator.getSettingString('folderInclude')
+		);
+
+		if (!fileCountMap) return;
+
+		for (const fileName of fileCountMap.keys()) {
+			const file = this.app.vault.getFiles().find(f => f.basename === fileName);
+			if (!file) {
+				console.warn(`File ${fileName} not found.`);
+				continue;
+			}
+
+			try {
+				await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+					const keysToDelete = [
+						// --- New & Current Metric Keys to be deleted before rewrite ---
+                        'note length',
+                        'note maturity',
+                        'tag score',
+                        'inlink score',
+                        'outlink score',
+                        'progressive summarization',
+
+                        // --- Old/Deprecated Keys to be permanently purged ---
+						'title-class', 
+						'note-length-class', 
+						'inlink-class',
+						'outlink-class', 
+						'progressive-summarization-maturity', 
+						'note-maturity', // Old maturity key
+                        'title-length' // Old metric key
+					];
+                    
+                    for (const key of keysToDelete) {
+                        // Using 'in' check for safety, though 'delete' handles undefined
+						if (key in frontmatter) {
+                            delete frontmatter[key];
+                        }
 					}
+                    
+                    // Logic to write the new frontmatter follows here...
+				});
+			} catch (e) {
+				if (e?.name === 'YAMLParseError') {
+					const errorMessage = `Malformed frontmatter in file: ${file.path} ${e.message}`;
+					new Notice(errorMessage, this.mediator.getSettingNumber('timeShowNotice') * mil2sec);
+					console.error(errorMessage);
+				} else {
+					console.error('Error processing file:', file.path, e);
+					new Notice(`Error processing file: ${file.path}`, this.mediator.getSettingNumber('timeShowNotice') * mil2sec);
 				}
 			}
-		} else {
-			if(debugLogs) console.debug(`No files in vault found to remove frontmatter keys from`)
 		}
 	}
 
+	private async replaceFormatStrings(layer2: string, layer3: string) {
+		const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
 
-	async whichLevelNextBadge(currentLevel: number): Promise<number | null> {
-		try {
-			let nextBadgeLevel = 0
-			for (let i = currentLevel; i < 110; i++){
-				const badge : Badge = getBadgeForLevel(i, true)
-				// Regular expression to match the level number
-				const levelRegex = /level (\d+)/;
-				// Extract the level number using the regular expression
-				const match = badge.level.match(levelRegex);
-				if(match){
-					const levelNumber = parseInt(match[1], 10); // Convert the matched number to an integer
-					if (levelNumber > currentLevel && nextBadgeLevel == 0 ) {
-						nextBadgeLevel = levelNumber;
-					}
-				}
-			}
-			return nextBadgeLevel
+		if (!activeView) {
+			console.error("No active Markdown view found.");
+			return;
 		}
-		catch (e) {
-			console.error(e)
-			return null;
+
+		const editor = activeView.editor;
+		const selectedText = editor.getSelection();
+
+		if (!selectedText) {
+			console.error("No text selected (for progressive summarization switch Layer 2 & 3).");
+			return;
 		}
-	}
 
+		let replacedText = selectedText.replaceAll(layer2, "§§§§");
+		replacedText = replacedText.replaceAll(layer3, "€€€€")
+		replacedText = replacedText.replaceAll("€€€€", layer2)
+		replacedText = replacedText.replaceAll("§§§§", layer3)
 
-	async boosterForInit(): Promise<number | null> {
-		try {
-			const nextBadgeAt = await this.whichLevelNextBadge(this.mediator.getSettingNumber('statusLevel'))
-			if (nextBadgeAt != null){
-				const statusPointsToReach = statusPointsForLevel(nextBadgeAt)
-				//if(debugLogs) console.debug(`statusPointsToReach for next Badge: ${statusPointsToReach}`)
-				// 50 Notes from Level 1 to 5 to get the first badge.
-				// 300 Points in average for a Note.
-				const boosterFactor = Math.round((statusPointsToReach - this.mediator.getSettingNumber('statusPoints'))/50/300);
-				this.mediator.setSettingNumber('badgeBoosterFactor', boosterFactor)
-				this.mediator.setSettingBoolean('badgeBoosterState', true)
-				//await this.saveData(this.settings)
-				//if(debugLogs) console.debug(`boosterFaktor: ${boosterFactor}`)
-				return boosterFactor
-			} else {
-				return 0
-			}
-		}
-		catch (e) {
-			console.error(e);
-			return null;
-		}
-	}
-
-
-	async writeBadgeCSV(newBadge: Badge, date: string, level: string){
-		// check first if badge is already in
-		const badgeDict = parseBadgeCSV2Dict(this.mediator.getSettingString('receivedBadges'));
-        if (!badgeDict[newBadge.name]) {
-			this.mediator.setBadgeSave(newBadge, date, level);
-		} else {
-			console.log(`Badge "${newBadge.name}" is already received before`)
-        }
-	}
+		editor.replaceSelection(replacedText);
 }
-
-
-async function replaceFormatStrings(layer2: string, layer3: string) {
-	const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
-
-	if (!activeView) {
-		console.error("No active Markdown view found.");
-		return;
-	}
-
-	const editor = activeView.editor;
-	const selectedText = editor.getSelection();
-
-	if (!selectedText) {
-		console.error("No text selected (for progressive summarization switch Layer 2 & 3).");
-		return;
-	}
-
-	let replacedText = selectedText.replaceAll(layer2, "§§§§");
-	replacedText = replacedText.replaceAll(layer3, "€€€€")
-	replacedText = replacedText.replaceAll("€€€€", layer2)
-	replacedText = replacedText.replaceAll("§§§§", layer3)
-
-	editor.replaceSelection(replacedText);
 }
-
-

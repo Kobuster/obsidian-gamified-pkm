@@ -1,6 +1,6 @@
 import {App, Notice, request} from 'obsidian';
 import type {Moment} from "moment/moment";
-import {boosterRecipes, PLUGIN_VERSION} from "./constants"
+import {PLUGIN_VERSION} from "./constants"
 
 
 let versionUpdateChecked = false;
@@ -119,26 +119,4 @@ export function rateDirectionForStatusPoints(ratingCurrent: string, ratingNew: n
 	}
 
 	return ratingFaktor
-}
-
-export function parseBadgeCSV2Dict(csvString: string): Record<string, { date: string, level: string }> {
-	const badgeDict: Record<string, { date: string, level: string }> = {};
-	const rows = csvString.split('##');
-	for (const row of rows) {
-		const [badgeName, dateReceived, level] = row.split(',');
-
-		if (badgeName && dateReceived && level) {
-			badgeDict[badgeName] = {date: dateReceived, level: level};
-		}
-	}
-	return badgeDict;
-}
-
-export function getBoosterRunTimeFromVarName(boosterVarName: string) {
-	for (const element of boosterRecipes) {
-		if (element.varname === boosterVarName) {
-			return element.boosterRunTime as number;
-		}
-	}
-	return 0; // Return null if no matching element is found
 }

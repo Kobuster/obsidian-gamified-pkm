@@ -10,7 +10,7 @@ export class ModalInformationbox extends Modal {
 
 	onOpen() {
 		const { contentEl } = this;
-		contentEl.setText(this.displayText); // Use the stored text
+		contentEl.createEl("div", { text: this.displayText }); // Use the stored text
 	}
 
 	onClose() {

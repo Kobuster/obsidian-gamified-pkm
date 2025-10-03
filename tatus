@@ -1,0 +1,529 @@
+[33m59e3bd0[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Update README.md
+[33ma92b81f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmy-tweaks[m[33m, [m[1;33mtag: [m[1;33m0.0.95[m[33m, [m[1;31mupstream/main[m[33m, [m[1;31mupstream/HEAD[m[33m)[m Merge pull request #88 from saertna/issue-87
+[33m9a02d0d[m Release 0.0.95
+[33m0b645de[m Show ingredients with Level 0
+[33mb019acb[m Show ingredients with Level 0
+[33md8dc73a[m Add booster settings to fix box show issue
+[33ma9edf7d[m[33m ([m[1;33mtag: [m[1;33m0.0.94[m[33m)[m Merge pull request #86 from saertna/0.0.94
+[33m938f3ae[m 0.0.94 Release
+[33m2afbf66[m Merge pull request #84 from lulunac27a/patch-1
+[33m8cb6aae[m Merge pull request #85 from lulunac27a/patch-2
+[33mc72e01e[m Fix grammar and spelling and add more details
+[33mdd8d288[m Fix points system not displaying an integer due to rounding errors
+[33mdb89efe[m[33m ([m[1;33mtag: [m[1;33m0.0.93[m[33m)[m Merge pull request #82 from saertna/new-booster-availability
+[33m02a667d[m Solve checkout error
+[33m5d4e104[m Solve checkout error
+[33mf2bf2fd[m Release 0.0.93
+[33me54a507[m Release video for 0.0.93
+[33m8a63961[m Release video for 0.0.93
+[33mcd24f55[m Merge pull request #81 from lulunac27a/patch-3
+[33ma9b33ac[m New boosters received message
+[33m1fd2196[m Show ingredients based on level
+[33m947ee0f[m Add level information to ingredient for selection
+[33m813e0a3[m Release message for 0.0.93
+[33m1d8fa86[m Combine listing with level read
+[33mcaf93b3[m Combine listing with level read
+[33m7efef6c[m Booster vailability through level
+[33mbde03e0[m Merge pull request #79 from lulunac27a/patch-1
+[33m4604359[m Change ingredients formula
+[33mbb0aa4a[m Fix additional rounding errors
+[33mc8c4bf2[m Fix rounding errors
+[33m1d06cba[m[33m ([m[1;33mtag: [m[1;33m0.0.92[m[33m)[m Merge pull request #78 from saertna/Issue-77
+[33m04ed477[m Release Note 0.0.92 Fixes #77
+[33m3b808ed[m Release Note 0.0.92
+[33mb09ff91[m Release Note 0.0.92
+[33m04181dc[m Wait for workspace init to avoid leaf crashes
+[33m68909c6[m Fix null error when opening Leaf at startup
+[33mdbe3d81[m Use of deferred view functionality
+[33m78ad7f8[m Use of deferred view functionality
+[33mba151d4[m[33m ([m[1;33mtag: [m[1;33m0.0.91[m[33m)[m Merge pull request #76 from saertna/leaf-overview
+[33m7f22306[m Release 0.0.91 notes
+[33m46187e1[m Release 0.0.91
+[33mb9ebdd1[m Release 0.0.91 video
+[33m3c25614[m Release 0.0.91 video
+[33me44e1c5[m Release 0.0.91 video
+[33mc83a8cc[m Log message to let know missing dataview plugin
+[33maa5a9d2[m Obsidian-Charts not needed anymore installed
+[33m9c05a3b[m Dataview inline query settings not needed anymore
+[33m70978e3[m Release Notes for 0.0.91
+[33mbba6137[m Count links with dataview when installed
+[33me8e9d17[m Release Notes for 0.0.91
+[33m9bead57[m Release Notes for 0.0.91
+[33m0747c54[m Release Notes for 0.0.91
+[33md358c18[m Refactored to resolve promised warnings
+[33m646a2fb[m Refactored to avoid code duplication in Leaf calls
+[33m8204149[m Linter to ES2021
+[33m74139be[m Solving Warings
+[33m0da6def[m Profile Leaf opening and closing commands
+[33m1d75f3c[m Profile Leave only shown when Settings enabled
+[33me73060a[m Profile leaf toggle in settings
+[33m206953e[m Cleanup unnecessary UI elements
+[33m71b9e63[m Colorpicker to choose colors for profile bars
+[33m42b490f[m Remove test output from tracking
+[33mc89be8c[m Calculation function exclusion for test decoupling
+[33m71ff4b4[m Cleanup - Replace Avatar Page with Avatar Leaf
+[33m17b8002[m Profile picture always on top when changed or added
+[33m5dfe25a[m Change profile picture when changed in Settings
+[33m7d852bc[m Support me, Ko-fi need no account info
+[33m681316e[m Delay Leaf actualization to wait for Dom readiness Avoid empty leaf values
+[33mf3de426[m Delay Leaf actualization when not reading Avoid leaf loading error
+[33mba33c74[m Save Badge in Settings
+[33m9e8a7d3[m Update Level fixed
+[33m815ab53[m Mediator used for all settings interactions to decouple
+[33m79f868e[m Mediator used for all settings interactions to decouple
+[33mac09c01[m Update Avatar Leafe instead Avatar Page
+[33m5657ca8[m Symbol for leave added
+[33m0c632cb[m Leave filling with data when reopened
+[33m6b91f47[m Chart for weekly challenge in Leaf
+[33m8250e51[m Remove test output from tracking
+[33me6fcc42[m Remove test output from tracking
+[33mf069685[m Update from Data.json when updating
+[33m7e1c845[m Update from Data.json when updating
+[33m937dcc3[m Calls to update profile leafs from main
+[33m6b20a23[m Maturity stats in the leaf-profile
+[33m224cc63[m Avatar picture source path correctly loaded
+[33m48ffccc[m Chart in Leave repositioned and size adjusment and background color as theme
+[33mda1191c[m Update chart in leafe with max/min
+[33m46f19f2[m Update possibility of Chart in Leaf
+[33m40546fb[m Use Container in Leaf to update parts individually
+[33m55648bc[m Example fill of leave
+[33m5f1ba45[m Replace in Leaf old content with new
+[33me4c907c[m Handover string to leaf update
+[33m5e1e616[m Directly call update methode of leave
+[33mcb0170a[m WorkspaceLeaf imported
+[33m6c2859b[m Merge from newest mainline to include latest changes
+[33m8bb3b06[m Merge branch 'Refactor-Obsidian-Interfaces' into leaf-overview
+[33m29cb7cd[m Increased test coverage of getNumberOfOutlinks
+[33m57c83b2[m Increased test coverage of maturitycalculation.ts
+[33mc846886[m Merge pull request #75 from saertna/Refactoring-interfaces-obsidian
+[33ma72666c[m Increased test coverage of creatmodchartcalculation.ts
+[33m60bad6d[m Decouple replaceChartContent from Obsidian datatypes Make it easier to maintain and test
+[33m9e811ff[m exclude zip-archive
+[33m2515a60[m Decouple getCreationDates & getModificationDates from Obsidian datatypes Make it easier to maintain and test
+[33m0babd04[m Decouple findEarliestModifiedFile from Obsidian datatypes Make it easier to maintain and test
+[33m4b07b6d[m Decouple findEarliestCreatedFile from Obsidian datatypes Make it easier to maintain and test
+[33m2d6d4d7[m Merge pull request #74 from saertna/RefactoringMagicNumbers
+[33ma770aa8[m Removed Magic Numbers for Times
+[33m3e514da[m[33m ([m[1;33mtag: [m[1;33m0.0.90[m[33m)[m Merge pull request #72 from saertna/avatar-picture
+[33m5b50976[m Video for Release 0.0.90
+[33mdcf2f5a[m Addressing keydown on avatar
+[33mac4411f[m Format to copy for updating existing profile page
+[33mdb4acdd[m No text field edit to mess up
+[33m80cb9b8[m Standard Text adapted
+[33m75bdfe6[m Avatar Picture in Profile
+[33m49a4673[m[33m ([m[1;33mtag: [m[1;33m0.0.89[m[33m)[m Merge pull request #70 from saertna/BootlegQuest
+[33m2977bf8[m Release 0.0.89
+[33m9208384[m random boosterfactor milestone message
+[33m4d02dc1[m send high five when milestone crossed
+[33mfb6c7da[m check if new booster factor crosses multiple of 5
+[33m62b666a[m refactor
+[33m84a83c4[m secure streakboster milestones
+[33m99ed95c[m Merge pull request #69 from saertna/Check-If-Daily-Changed
+[33mfdb4475[m Load settings to discover changes from other instance and abort updating same data
+[33m445d384[m Merge pull request #68 from saertna/ReleaseNotes
+[33m30053a1[m Fix failed unit tests with dependencies
+[33m5771918[m Fix failed unit tests with dependencies
+[33m8ed3829[m Fix failed unit tests with dependencies
+[33m108ae76[m More detail what is new
+[33mf035ad1[m Show Releas Notes first installed
+[33m42f79be[m Merge branch 'main' into ReleaseNotes
+[33m6a5b277[m Show Releas Notes first installed
+[33m898d6f7[m Refactor
+[33m5ff29b8[m Update version
+[33m6b7718b[m Update version
+[33ma9cb076[m Constant for version to decide to shaw release notes
+[33m12b89ce[m Cleanup function interface
+[33m457161d[m switch to esbuild
+[33m6e2194a[m Merge pull request #67 from saertna/Mediator
+[33meb475b3[m Refactoring
+[33mfe0a6ed[m Refactoring
+[33mc034b1e[m Add Mediator to solve circle dependency
+[33md6a42f1[m Add Mediotar to solve circle dependency
+[33m45d8c9f[m Switch to rollup
+[33m2d832f5[m Switch to esbuild
+[33m0f6842a[m Refactor
+[33mceb564a[m Crypto-js external dependency
+[33m7cbf3c1[m Resolve Obsidian as external dependency
+[33mcc340ff[m Remove cyclic dependency
+[33mafda4c3[m Useage of Mediator to decouple dependency
+[33m62c3520[m Fixed unresolved dependencies
+[33m6650826[m Fixed unresolved dependencies
+[33m5d9c5a3[m Useage of rollup
+[33md8800ca[m Useage of rollup
+[33m4ac06ee[m rollup.config.js
+[33mad03bec[m Merge pull request #66 from saertna/fixVersion
+[33m406224f[m 0.0.88
+[33m128e400[m Previous Version use
+[33mc084f11[m Safe previous release version in settings
+[33m812398d[m Assign manifest version
+[33m690c089[m Call check for release note
+[33m2388fc1[m Add Release Note Modal
+[33m10c9855[m Merge pull request #65 from saertna/onEditorChanged
+[33me712220[m version 0.0.89
+[33m34fe9e4[m Connect correct auto rate delay time variable
+[33m35c125a[m Exclude files in given folders
+[33m82866cf[m Catch double rating (bounce)
+[33me0f459a[m Settings to enable/disable auto rating
+[33mfdec027[m auto rate after 5sec of file name change
+[33me41f0f9[m auto rate after 5sec of change
+[33m6fa974a[m[33m ([m[1;33mtag: [m[1;33m0.0.88[m[33m)[m Merge pull request #63 from saertna/typofixes
+[33m41ca4df[m[33m ([m[1;31mupstream/typofixes[m[33m)[m zip archive
+[33m6b66387[m release 0.0.88
+[33m5e71c93[m fixed some grammar and typos
+[33mb99475e[m Merge pull request #61 from lulunac27a/patch-1
+[33m6baa358[m Merge pull request #62 from lulunac27a/patch-2
+[33m187a282[m Fix failed test
+[33m7a5ad38[m Add more levels and fix incorrect calculations
+[33m0a970ff[m Support more levels and fix incorrect calculations
+[33md6627ca[m Make layer 2 and layer 3 score more accurate
+[33m1ceec89[m[33m ([m[1;33mtag: [m[1;33m0.0.87[m[33m)[m Merge pull request #58 from saertna/check-for-new-version
+[33m43e048c[m Update Version
+[33me86146c[m Check for new version
+[33maf55a1b[m[33m ([m[1;33mtag: [m[1;33m0.0.86[m[33m)[m Merge pull request #56 from saertna/Refactoring-Unit-Test
+[33m340afc2[m[33m ([m[1;31mupstream/Refactoring-Unit-Test[m[33m)[m Merge branch 'main' into Refactoring-Unit-Test
+[33m6615329[m Opened for mobile devices
+[33me5f58af[m Removed not functioning mock for unit test
+[33m7f5a5de[m Merge pull request #55 from saertna/readme-install
+[33m69a7665[m Install from community apps
+[33m9522853[m Mock API
+[33mc66020d[m Mock API
+[33mea95a09[m[33m ([m[1;33mtag: [m[1;33m0.0.85[m[33m)[m Merge pull request #53 from saertna/Badge-Safe
+[33m8c3661d[m Merge branch 'Badge-Safe' into Refactoring-Unit-Test
+[33md726dc6[m Adjust everything for a release
+[33mb537101[m Unit Test 'countCharactersInActiveFile'
+[33mfaf2c8e[m Unit Test 'rateNoteLength'
+[33m224a6e6[m Unit Test 'rateLengthFilename'
+[33ma2d77d7[m Unit Test 'rateDirection'
+[33m62b407d[m Unit Test 'rateLevelOfMaturity'
+[33m7e73e2e[m Check if badge was given already
+[33m59ae91a[m Write badge to profile and data
+[33mc47124f[m Badge logic for continuous note creation
+[33m3474793[m Unit Test maturitycalculation.ts
+[33m7506a1e[m JEST config update for import issues
+[33mffdaa24[m Refactored maturitycalculation.ts
+[33m5df4709[m Tests for maturitycalculation.ts
+[33m2dbba5f[m Refactoring
+[33mf4340fd[m Test coverage encryption.ts
+[33m39537f4[m Exclude coverage
+[33m6339e4e[m Exclude coverage
+[33m01b1ab8[m Coverage 100%
+[33m9064a24[m Count continuously daily created note Reset when there is one day no note first time rated.
+[33m7e93399[m Merge remote-tracking branch 'origin/main' into Badge-Safe
+[33m1ba7b64[m Check if badge was already given first
+[33m30d9bd8[m Ignore test data
+[33m79c7044[m Corrected func to get badge details
+[33m4105227[m writeBadge moved in class to make it work
+[33m0dc7130[m[33m ([m[1;33mtag: [m[1;33m0.0.84[m[33m)[m Merge pull request #52 from saertna/formating-booster-board
+[33m36b1b2e[m Save badge in setting when received
+[33md5a5ede[m Function to save badge in settings
+[33m5f2f783[m Release 0.0.84
+[33m4257fff[m Refactor for ESLinter
+[33mf1e7e9a[m Fixed missing stock information for boosters added debug messages on variable
+[33mdcb9e7c[m Improves visual format an booster Modal
+[33mb04f91f[m Improves format of Boosterlist
+[33m390a03c[m[33m ([m[1;33mtag: [m[1;33m0.0.83[m[33m)[m Merge pull request #51 from saertna/cr-list-plugin
+[33m1bacd20[m Release 0.0.83
+[33m2a510d0[m updateStockInformation() use BP for DOM upate
+[33me6ea768[m Booster use best practice for DOM update
+[33md117344[m Crafting Layout without innerHTML
+[33me5b4db8[m No innerHTML & Ko-Fi to end of settings
+[33mbea232e[m Useage of Obsidians virtual file systeme for fs instead of the use of Node fs
+[33m294ff58[m Removed overuse of console.log
+[33mbef34eb[m Sentence Case for UI
+[33m87ddb50[m Typo Correction
+[33m90eb585[m Moved all styles to styles.css
+[33m2bf33c7[m Removed styles.css from manifest
+[33m3564909[m main.js to gitignore
+[33m55a41d2[m Remove main.js to avoid mixing commits with source
+[33me16ebab[m Merge pull request #50 from saertna/prepare-release-script
+[33mfbedf40[m Function to update Leafs content
+[33mb41aa01[m ZIP plugin files for easy use
+[33m2e9f352[m Enters release link correctly into README.md
+[33mdcb086c[m Init of script to prepare a release
+[33m6106e3a[m Merge pull request #49 from saertna/Update-Readme
+[33m2a0eb6a[m Release 0.0.82
+[33mb49826b[m[33m ([m[1;33mtag: [m[1;33m0.0.82[m[33m)[m Merge pull request #48 from saertna/official-list-plugin
+[33m093586f[m Release 0.0.82
+[33m2ded4ba[m Refactor for safe Promise useage
+[33m625aaf0[m Refactor for safe Promise useage
+[33me860408[m Refactor for safe Promise useage
+[33m40268cc[m Refactor for safe Promise usage
+[33m738e3af[m Senctence Case in Settings
+[33m0dc80f5[m Clear plugin description in manifest
+[33mde29821[m CMD for file content change only act with editor
+[33mf2dcb97[m AuthorUrl filled
+[33m8f37778[m Desktop only  for Node.js API useages
+[33m3e1a578[m Use local app for best practice in favor of global
+[33mb74402d[m Use local app instead of global app
+[33mbb23226[m Use local app instead of global app
+[33m7fb076d[m Use local app instead of global app
+[33mb71c2be[m Merge pull request #47 from saertna/update-readme
+[33m8cfc8bb[m Deal with issues
+[33m0e00168[m Restructured and more background
+[33mca2becd[m Empty View on Side Panel
+[33m0be97f2[m Merge pull request #46 from saertna/Roadmap
+[33mb4a7626[m Roadmap to Readme
+[33m8a24619[m Merge pull request #45 from saertna/documentation
+[33mc03c56a[m Pathes to pictures
+[33m3d546c1[m Pathes to Pictures
+[33m31e69ed[m Config and First Steps in Readme
+[33mc1517db[m[33m ([m[1;33mtag: [m[1;33m0.0.81[m[33m)[m Merge pull request #43 from saertna/release0081
+[33m0a736bb[m Packaged ZIP
+[33m8d3e7f8[m Merge pull request #42 from saertna/fix-spelling
+[33m7a02152[m Release 0.0.81
+[33m7aa3948[m Fixed spelling
+[33me249a2d[m Refactored constants
+[33mc3b0834[m[33m ([m[1;33mtag: [m[1;33m0.0.8[m[33m)[m Merge pull request #40 from saertna/package-zip
+[33m0696454[m Release 0.0.8
+[33m7185c86[m update for release 0.0.8
+[33mf006032[m ZIP Archiv for easy manual installation
+[33m61046d0[m Merge branch 'main' into Badge-Safe
+[33m0eb9780[m Merge pull request #39 from saertna/time-for-notice
+[33me3a44eb[m Setting Value how long Notice to show
+[33m613683b[m Field to save received badges in Settings
+[33mb88e526[m[33m ([m[1;33mtag: [m[1;33m0.0.8-beta.2[m[33m)[m Merge pull request #38 from saertna/Update-Release
+[33m741127f[m Update Link for beta.2
+[33mfa93167[m Merge pull request #37 from saertna/Adjust-Receipes
+[33mb6e0d73[m Adjust Receipes
+[33mc5ff61b[m Merge pull request #36 from saertna/FortuneInfusion-Cooldown
+[33md47a5a3[m React correct on Cooldown when Modal still open
+[33m697b685[m Merge pull request #35 from saertna/init-avatarpage
+[33meb16916[m Updates Avatar Page correctly
+[33mab3b79d[m Merge pull request #34 from saertna/Readme-Install-Inform
+[33ma2b8ae8[m Link to Release
+[33me110b8f[m[33m ([m[1;33mtag: [m[1;33m0.0.8-beta[m[33m)[m Merge pull request #33 from saertna/Delay-Load
+[33mffbcb76[m Setting field to enter delay value for plugin
+[33m210e41f[m Delayed Settings load
+[33mef5511e[m Merge pull request #32 from saertna/inform-progress-challenge
+[33m8d9ae20[m Tick off sigen when Weekly done for the day
+[33m9e972c9[m Merge pull request #31 from saertna/Boosters-Active
+[33mc23dce2[m Cleanup Console Printout Badgestring
+[33m6e72387[m Set speficic booster active when called
+[33m742de2d[m Differenciate which booster is called
+[33m2155876[m Merge pull request #30 from saertna/statusline-fix
+[33m0ad7795[m Update show actual boosterfactor in statusbar increased feedback in which direction the booster factor is going
+[33m2fe88b1[m Merge pull request #28 from saertna/update-readme
+[33me713523[m Merge pull request #29 from saertna/ingrediment-booster
+[33mc6c97b6[m Implemented function of 'Fortune Infusion'
+[33m30df302[m Prepare "Fortune Infusion" Booster
+[33mfd35f5d[m Update README with installinging informations
+[33meef66d6[m Merge pull request #27 from saertna/readme-needed-plugins
+[33m5624a81[m Update README with needed plugins.md
+[33m6ad0a97[m Merge pull request #26 from saertna/remove-ChartMonth
+[33m42c6243[m Removed Month Charts due to calculation issuees the init and modification date from oberating system is not reliable
+[33mda2e164[m Merge pull request #25 from saertna/initial-encryption
+[33me13583d[m Merge branch 'main' into initial-encryption
+[33ma364e8d[m Setting Type corrections
+[33m273c0ee[m Update to version 0.0.8
+[33m3ec7247[m Debugging statusPoints encryption
+[33m103f287[m Cleanup
+[33m8bf0b4d[m HTML reports addede to .gitignore
+[33md4507a4[m Difference for Number and String decryption
+[33mad70752[m Receive ingredients for note creation
+[33m44980e0[m Return float numbers corretly from settings
+[33m17ac84a[m Updatet getter/setter in MultiSelectModal Class
+[33m11eb667[m corrected booster decrease value
+[33mf90fc29[m Write Number and String in settings correctly
+[33m5ee0bad[m Exchanged setting read write methods
+[33mf45b503[m Debug Switch
+[33m86e6687[m Init value encryption
+[33m9bcda87[m Encryption input corrected
+[33m33a25c5[m Added functions for enrcyption
+[33m16130ce[m Merge pull request #24 from saertna/evolved-ui
+[33m1d10552[m Treshold when boosters can be crafted
+[33maa11ace[m Counter for sum  of maturityCalculations
+[33m270378a[m Counter for booster useages in Settings
+[33m956cbcd[m Merge pull request #23 from saertna/selection-modal-booster-crafting
+[33mdc19ee2[m increased version
+[33m240a706[m Resolved douplicate function
+[33m85c8f2a[m Merge branch 'main' into selection-modal-booster-crafting
+[33ma2ce9a3[m Harmonized status point message
+[33m96e6192[m refactoring
+[33m2522455[m Fixed activation of Boosters
+[33m8c33a2b[m Connected booster conditions with givePoints
+[33mf29f413[m EphemeralEuphoria craft correct ingrediment result
+[33m8e00d40[m Fixed calculation for remaining ingrediments
+[33m2394d99[m Display ingrediment stock correctly after crafting
+[33mad1907f[m connected Ephemeral Euphoria stock info
+[33mc5ee2af[m cleanup
+[33md5d0f7c[m Random amount of ingediements & loger notice time
+[33m2d75a03[m Fixed calculation error for streakboosterfactor
+[33m8af11cc[m cleanup
+[33mc72aae2[m refactoring classes in own files
+[33mc127245[m merged streakbooster branch in
+[33m3d42362[m Merge pull request #22 from saertna/streaking-booster
+[33m1b28467[m variables for streakbooster
+[33m79231cc[m refactoring booster runtime
+[33m566ecc9[m information how to install plugin
+[33m2c084c4[m fixed type errors for reading settings
+[33m634e373[m big burn booster facator to calculation
+[33m5b4b7e1[m prepared big burn
+[33m67cd0df[m change text on lifetime after booster used
+[33m5c5efaf[m correct time for cooldown
+[33m72511e7[m informs about cooldown
+[33m0c98308[m cooldown check for boosters
+[33m2c560a7[m removed unesessary log messages
+[33m2f066e3[m code cleanup
+[33m41785b0[m update stock displayed in modal when used
+[33m851b275[m activate and deactivate boosters
+[33m4a05cbd[m booster description in crafting panel
+[33maf703b7[m command to open booster pallete
+[33mac8a47c[m booster info box with description
+[33m9ca47f5[m description for boosters in var
+[33mf3c898a[m refactoring
+[33m4ebc15b[m select activly shown boosters
+[33m54f8b72[m remaining stock shwn in modal
+[33m2309ab8[m refactoring
+[33m606b56e[m save craftet booster in settings
+[33mf2e4e83[m reconected Ingrediments Stock
+[33m277f39e[m established getSetting connection
+[33m446111a[m call readBoosters level higher
+[33m2c19471[m write in modal booster amount
+[33m33cdb95[m booster stoch bridged
+[33me5bfd28[m booster var in settings
+[33madb19f7[m refatoring & read booster stock
+[33maca1555[m update booster stock when crafting
+[33m8242e32[m removed x between ingerdiments in recipe
+[33md306679[m checks correctly if enoug in stock
+[33m8a6c671[m check if enough incrediments
+[33md511bae[m craft button hands name over
+[33m97ca302[m connected element count to settings
+[33m4fcca0f[m spaces between the elements in modal
+[33m1dcc9ca[m elements count on one line
+[33m7ed109c[m visualisation of elements in stock in a column
+[33m6771e1a[m correct modal displayed on button
+[33me8de799[m css styles for new crafting dialog
+[33m1640dc7[m two different types of rendering
+[33m5127f25[m names for boosters
+[33m75b7731[m select boosters modal
+[33mfafeb32[m fixed type warnings
+[33mc318a8b[m fixes type handling
+[33m8bf853b[m let select the full in stock amount
+[33me4e91ec[m count correctly remaining
+[33m1478f4d[m incediment global var & disp. corr at modal open
+[33m518df05[m use stock information from settings
+[33m6fbb0bb[m fixed correct stock count
+[33md1bdabf[m fixed double calls in updateQuantityDisplay
+[33m49603b1[m find and set selected/remaining correctly
+[33m3d63a0a[m fixed finding label in modal
+[33maa7baa9[m debugging updateQuantityDisplay
+[33m9374928[m increment and decrement buttons
+[33m7259ea3[m buttons for increase and decrease incrediments
+[33me35c4e7[m increased the version number
+[33mf90dc97[m read amount of incediments from settings
+[33m055c5b8[m load incrediments
+[33md77aac5[m improved visual
+[33m89ef823[m removed console mesesages
+[33m49a2bb2[m return selection on button
+[33m08552d7[m second table for booster selection
+[33m09ea034[m selected items fixed
+[33m4ecf0d1[m itemlist with checkbox displayed readable
+[33me0a8571[m styles.css on right place
+[33me350cf7[m css and modal for selection
+[33mf33451b[m generate js
+[33m40030f1[m react on how many days no note creation
+[33mb6f08d1[m refactoring newBoosterFakfor
+[33mee803b2[m limit booster
+[33m48d9b6b[m statusbar booster information
+[33mb79583c[m show challenge reward with active booster
+[33mefbd3b9[m catch gliches for factor
+[33m526d059[m correct point information message
+[33mc46e7dc[m booster info in avatar
+[33m608f10d[m safe if increase and decreas
+[33mdf313d0[m increase booster for challenge reaches
+[33m6409e73[m marker booster
+[33m3b665f6[m functions to increate and decrease booster faktor
+[33mc2c6e01[m booster faktor to giveStatusPoints
+[33m283711d[m Merge pull request #21 from saertna/readme-manual-installation
+[33m922db19[m manual installation advice
+[33mdb24c13[m Merge pull request #20 from saertna/random-point-notice
+[33m7e0459f[m add unit tests for random notes
+[33m1e87d56[m notice points with random message
+[33m5d13470[m Merge pull request #19 from saertna/refactoring
+[33m8752c21[m updates unit tests for createChartFormat
+[33m57c16f9[m reduce chart to modificated files only
+[33maa3167b[m refactored increaseWeeklyCreatedNoteCount()
+[33m287bc7b[m Merge pull request #18 from saertna/inform-challenge-points
+[33m4df79f3[m randomness in messages for challenges
+[33m0a45aa5[m Merge pull request #17 from saertna/refactoring-second
+[33m2434794[m inform received points with booster correctly
+[33m0c4c615[m constants into file
+[33m2ea73f5[m refactor resetGame
+[33m4d42367[m frontmatter as function
+[33m1baf7e9[m spelling tag progressive-summarization-maturity
+[33m9c8857a[m linter corrections
+[33m3792f03[m rebuild
+[33m89531cb[m giveStatusPoint interface reduced
+[33m08faaef[m extract constants
+[33mab7240c[m extract initialisation method from command
+[33m0c6eac7[m Merge pull request #16 from saertna/badge-date-format
+[33m72e16f3[m badge receive date into kursiv format
+[33md35aa7f[m Merge pull request #15 from saertna/add-dates2badges
+[33m4c75a9d[m date when badge is received
+[33m85d9637[m Merge pull request #14 from saertna/fix-weekly-challenge
+[33mdb36bbb[m fixed date check for weekly challenge
+[33m8f723bd[m Merge pull request #13 from saertna/badge-fix-second
+[33m8facede[m improved readability
+[33mf1ae3f5[m improve readability & logic in removeBadgesWhenInitLevelHigher
+[33mced0ec8[m made calculateNotematurity async
+[33m7fb76a6[m cleaned calculateNotematurity for readability
+[33md19cda3[m cleaned calculateNotematurity for readability
+[33mb0ded18[m Merge pull request #11 from saertna/test-coverage
+[33m83ebc15[m lint formatting error corrected
+[33ma92b9e5[m correceted src path
+[33m5832b5e[m code coverage threshhold reduced to 4%
+[33mdbc232f[m restruct repro and include jest coverage config
+[33m2011192[m Merge pull request #10 from saertna/weekly-challenge-fip
+[33m6561f76[m fixed bug when same day
+[33m36fb505[m Merge pull request #9 from saertna/add-EP-info-challenge
+[33md2a6b09[m EP info for challenge and formatting
+[33m985b21d[m Merge pull request #8 from saertna/add-weekly-challenge
+[33m2d607d6[m correction in logic when to reset weeklyChallenge
+[33m0047f0f[m weekly challenge robustness increase
+[33m5c6f300[m weeklyChallenge calculation
+[33m1604b1e[m fixed updateAvatarPage weeklyChallenge
+[33mb655085[m reset function in überprüfung eingebunden
+[33m9675548[m function to check if one day before
+[33mbef948e[m Merge pull request #7 from saertna/add-daily-tasks
+[33mb6bc6d1[m fix update daily challeng by startup
+[33mab57f9d[m finalized daily challenge splitted giveStatusPoints() to give Points to settings and updateAvatarPage()
+[33m1ced99f[m daily note challenge to profile
+[33mcbec088[m update profile
+[33mb03eecf[m reset and set daily challenge
+[33m826b4a5[m function to increase count by first time rating
+[33mdde6f33[m Merge pull request #6 from saertna/add-timer-function
+[33mb631c6e[m Merge branch 'main' into add-timer-function
+[33m5e7859f[m set to hourly
+[33m76af45e[m Merge pull request #5 from saertna/remove-debug
+[33mb4a2497[m removed debug
+[33m9a6787f[m remove timer when unload
+[33m026ab5a[m timer funktion which get called regurarly
+[33m1d65242[m Merge pull request #4 from saertna/fix-bulid-errors
+[33mea5bb3d[m jest script
+[33mf8d9ea0[m jest script and tests moved to folder
+[33mb1cfb9b[m removed markdown lint
+[33md5a2093[m lint for markdown
+[33ma0b4ec2[m installed eslint
+[33m697eb7e[m fixed type unkown build issue
+[33m85e2ea7[m Update verify.yml to npm useage
+[33m053e90c[m removed possinble null value
+[33m24ff59c[m removed douplicate code into single Function
+[33m2bfe13a[m fixed possible null value
+[33m472b75a[m dealt with possible null values
+[33ma371aed[m Merge pull request #3 from saertna/ko-fi-button
+[33m714c866[m updated readme
+[33m0fee3eb[m add Ko-Fi to Readme
+[33m86c14db[m add funding
+[33m262de98[m Merge pull request #2 from saertna/unit-test-cleanup
+[33m744d456[m cleaned out tests with obsidian api conflicts
+[33m69222a8[m removed wrongly put file
+[33m7c4f758[m Create verify.yml
+[33ma8a6448[m Merge pull request #1 from saertna/github-actions
+[33mc2bc6ec[m verify actions
+[33m807ea60[m tests for non obsidian datatypes to creatmodchart
+[33mef6ef5d[m added init badge below 3
+[33me3bde59[m added tests to badges.ts
+[33mf49b143[m removed single maturity commands
+[33m7001fc2[m fixed levels
+[33m464e9d3[m initial upload
+[33m19624ac[m Initial commit

@@ -15,12 +15,11 @@ export class ReleaseNotes extends Modal {
 	}
 
 	onOpen(): void {
-		this.containerEl.classList.add("gamified-pkm-release");
-		if (this.version === '0.0.0') {
-			this.titleEl.setText(`Welcome to the Gamified PKM`);
-		} else {
-			this.titleEl.setText(`Welcome to the Gamified PKM ${this.version ?? ""}`);
-		}
+		this.containerEl.createEl("div", { cls: "gamified-pkm-release" });
+		const titleText = this.version === '0.0.0' 
+			? 'Welcome to the Gamified PKM'
+			: `Welcome to the Gamified PKM ${this.version ?? ""}`;
+		this.titleEl.createEl("h1", { text: titleText });
 		this.createForm();
 	}
 
@@ -50,12 +49,10 @@ export class ReleaseNotes extends Modal {
 			dummyComponent
 		);
 
-    this.contentEl.createEl("p", { text: "" }, (el) => {
-      //files manually follow one of two options:
-      el.style.textAlign = "right";
-      const bOk = el.createEl("button", { text: "Close" });
-      bOk.onclick = () => this.close();
-    });
+    const containerP = this.contentEl.createEl("p", { text: "" });
+    containerP.style.textAlign = "right";
+    const bOk = containerP.createEl("button", { text: "Close" });
+    bOk.onclick = () => this.close();
   }
 }
 

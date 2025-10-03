@@ -1,5 +1,16 @@
 # obsidian-gamified-pkm
 
+forked from  saertna
+
+# Main Changes
+
+Keep streaks, XP, and level-up mechanics
+Remove all boosters and badge systems
+Update maturity calculations from 0-5 to 0-10
+changed progresive sumamrization
+replaced title length with tag score, renamed other keys
+
+
 ## **🌟 Elevate Your Knowledge Management with the Obsidian Gamification Plugin! 🚀**
 
 Hello, fellow learners and knowledge seekers! 📚 If you're as passionate about personal growth as I am, and you believe that motivation is the key to unlocking new horizons, then you're in for something special.
@@ -36,9 +47,49 @@ Follow the steps below to install 'Gamificate your PKM'.
 2. Enable the plugin in your Obsidian settings (find "Gamificate your PKM" under "Community plugins").
 3. Check the settings. Maybe you would like to exclute TAGs (more about it below).
 4. The plugin needed to be installed and enabled to be fully operational 
-  -  `dataview` for the number of notes in specified note maturity (0-5)
+  -  `dataview` for the number of notes in specified note maturity (0-10)
 5. In Obsidian, hit `CTRL+P` and run the command `Initialize gamification ratings`
 6. Create and improve notes and rate them again to increase points
+
+### Recent Updates & Improvements
+
+#### Version 0.0.96
+- **Enhanced Note Maturity System**
+  - Upgraded from 0-5 to 0-10 scale for more precise progress tracking
+  - Automatic migration of existing notes to new scale
+  - Improved maturity calculation algorithm
+  - Better handling of progressive summarization
+
+#### New Features
+- **Improved Link Analysis**
+  - More accurate counting of internal links and backlinks
+  - Better performance with large vaults
+  - Enhanced connection tracking between notes
+
+- **Progressive Summarization**
+  - New customizable highlighting options
+  - Support for multiple annotation styles
+  - Toggle different annotation types in settings
+
+- **Error Handling & Stability**
+  - Better error messages for failed operations
+  - Improved file processing reliability
+  - Safer frontmatter handling
+
+### Note Maturity Scale (0-10)
+The new maturity scale provides more nuanced progression tracking:
+- **0-2**: Initial/rough notes
+- **3-4**: Basic structure and content
+- **5-6**: Well-developed content
+- **7-8**: Refined and interconnected
+- **9-10**: Highly polished and integrated
+
+Each score considers:
+- Note length and structure
+- Internal and external links
+- Progressive summarization
+- Tag usage and organization
+- Content refinement level
 
 **Embark on a Motivational Journey!**
 

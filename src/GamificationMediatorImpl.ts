@@ -1,9 +1,8 @@
 import { GamificationMediator } from './GamificationMediator';
 import {decryptBoolean, decryptNumber, decryptString, encryptBoolean, encryptNumber, encryptString} from "./encryption";
-import {Badge} from "./badges";
-import {debugLogs, elements, listOfUseableIngredientsToBeShown, mil2sec} from "./constants";
+import {debugLogs, mil2sec} from "./constants"; // Removed elements, listOfUseableIngredientsToBeShown
 import {Notice} from 'obsidian';
-import {concatenateStrings} from "./Utils";
+// import {concatenateStrings} from "./Utils"; // Removed as it was only used by acquireIngredients
 import {defaultSettings} from "./settings";
 import gamification from "./main";
 
@@ -42,18 +41,40 @@ export class GamificationMediatorImpl implements GamificationMediator {
 		return decryptString(decryptedValue);
 	}
 
-	getSettingNumber(key: string) {
-		const decryptedValue = this.settings[key] !== undefined ? this.settings[key].toString() : ''
-		//if(debugLogs) console.debug(`Number: decrypted ${key} is ${decryptNumber(decryptedValue)}`)
-		return decryptNumber(decryptedValue);
-	}
+
+	getSettingNumber(key: string): number {
+    const decryptedValue = this.settings[key]?.toString() || '0';
+    const value = decryptNumber(decryptedValue);
+    return typeof value === 'number' ? value : 0;
+}
 
 	getSettingBoolean(key: string) {
 		const decryptedValue = this.settings[key] !== undefined ? this.settings[key].toString() : ''
 		//if(debugLogs) console.debug(`Boolean: decrypted ${key} is ${decryptBoolean(decryptedValue)}`)
 		return decryptBoolean(decryptedValue);
 	}
+// Add these new methods to GamificationMediatorImpl.ts
+// These methods simply use the existing generic getSettingBoolean to fetch the specific setting.
 
+getUseHighlight(): boolean {
+    return this.getSettingBoolean('useHighlight');
+}
+
+getUseCallout(): boolean {
+    return this.getSettingBoolean('useCallout');
+}
+
+getUseBold(): boolean {
+    return this.getSettingBoolean('useBold');
+}
+
+getUseCursive(): boolean {
+    return this.getSettingBoolean('useCursive');
+}
+
+getUseComment(): boolean {
+    return this.getSettingBoolean('useComment');
+}
 
 	setSettingString(key: string, value: string) {
 		// Set a specific setting
@@ -61,16 +82,7 @@ export class GamificationMediatorImpl implements GamificationMediator {
 		this.saveSettings();
 	}
 
-	setBadgeSave(newBadge: Badge, date: string, level: string){
-		const currentBadgeString:string = this.getSettingString('receivedBadges');
-		if(debugLogs) console.log(`currentBadgeString: ${currentBadgeString}`)
-		const newBadgeString = currentBadgeString + newBadge.name + ',' + date + ',' + level + '##';
-		//window.moment().format('YYYY-MM-DD') + ',' + this.getSettingNumber('statusLevel') + '\n';
-		if(debugLogs) console.log(`newBadgeString: ${newBadgeString}`)
-		this.setSettingString('receivedBadges',newBadgeString);
-		this.saveSettings();
-	}
-
+    // Removed setBadgeSave(newBadge: Badge, date: string, level: string) as it is badge-related.
 
 	setSettingNumber(key: string, value: number) {
 		// Set a specific setting
@@ -93,37 +105,10 @@ export class GamificationMediatorImpl implements GamificationMediator {
 		this.settings = Object.assign({}, defaultSettings, await this.plugin.loadData());
 		if(debugLogs) console.debug('loadSettings()')
 	}
-	async acquireIngredients(chance:number, min:number, max:number) {
-		const earnedIngredientToShow = [];
-		if (Math.random() < chance) {
-			const randomAmount = this.getRandomInt(min,max);
-			for (let i=1;i<=randomAmount;i++){
-				const randomIngredientIndex = this.getRandomInt(0, listOfUseableIngredientsToBeShown.length-1);
-				const earnedIngredient = elements[randomIngredientIndex];
-				const elementCount = this.getSettingNumber(earnedIngredient.varName);
-				earnedIngredientToShow.push(earnedIngredient.name);
-
-				if (elementCount !== null) {
-					this.setSettingNumber(earnedIngredient.varName, elementCount + 1);
-					await this.saveSettings();
-
-				} else {
-					console.error(`Invalid element count for ${earnedIngredient.varName}`);
-				}
-			}
-			if(debugLogs) console.debug(`You earned: ${concatenateStrings(earnedIngredientToShow)}`);
-			new Notice(`You earned ${concatenateStrings(earnedIngredientToShow)}`,this.getSettingNumber('timeShowNotice') * mil2sec)
-		} else {
-			new Notice(`This time you didn't earn an ingredient.`,this.getSettingNumber('timeShowNotice') * mil2sec)
-			if(debugLogs) console.debug('You did not earn an ingredient this time.');
-		}
-
-	}
+    
+    // Removed async acquireIngredients(chance:number, min:number, max:number) as it is ingredient-related.
 
 	getRandomInt(min: number, max: number) {
 		return Math.floor(Math.random() * (max - min + 1)) + min;
 	}
-
-
-
 }
